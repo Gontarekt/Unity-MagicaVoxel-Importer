@@ -147,10 +147,10 @@ GameObject:
   m_Component:
   - component: {fileID: 6557805632275791095}
   - component: {fileID: 2945558331698535772}
-  - component: {fileID: 2222881062528274134}
   - component: {fileID: 7182596813923096837}
   - component: {fileID: 1105643835002276345}
   - component: {fileID: 3240427583377056201}
+  - component: {fileID: 2973506595679776279}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -173,6 +173,7 @@ Transform:
   m_Children:
   - {fileID: 5474770274964889413}
   - {fileID: 3051839271536297829}
+  - {fileID: 7550064031987812279}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &2945558331698535772
@@ -196,21 +197,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 14, y: 5, z: 10}
   m_Center: {x: 0, y: -7, z: -6}
---- !u!114 &2222881062528274134
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8044233993759184516}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13d95b94bde9a6e48a51690698cde7cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 15
-  turningSpeed: 500
-  rollSpeed: 100
 --- !u!54 &7182596813923096837
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -222,7 +208,7 @@ Rigidbody:
   m_Mass: 1
   m_Drag: 0
   m_AngularDrag: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_CenterOfMass: {x: 0, y: -7, z: -7}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
@@ -231,7 +217,7 @@ Rigidbody:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_ImplicitCom: 1
+  m_ImplicitCom: 0
   m_ImplicitTensor: 1
   m_UseGravity: 0
   m_IsKinematic: 0
@@ -344,6 +330,64 @@ MonoBehaviour:
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!114 &2973506595679776279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8044233993759184516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c222db7d0a6b1f429158e5d0e639fa5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1 &8396961030131033984
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7550064031987812279}
+  - component: {fileID: 2921270669359647063}
+  m_Layer: 0
+  m_Name: TestForwardThruster
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7550064031987812279
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8396961030131033984}
+  serializedVersion: 2
+  m_LocalRotation: {x: 1, y: 0, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: -7, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6557805632275791095}
+  m_LocalEulerAnglesHint: {x: 180, y: 0, z: 0}
+--- !u!114 &2921270669359647063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8396961030131033984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ef6057b588efa547a8d61ce0f06b20f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Group: 0
+  ThrustForce: 3000
 --- !u!1001 &5508170571501484206
 PrefabInstance:
   m_ObjectHideFlags: 0
