@@ -46,7 +46,7 @@ public class PlayerMovement : MonoBehaviour
         //// MOVEMENT
 
         var moveDirection = moveAction.ReadValue<Vector3>();
-        Vector3 move      = new Vector3(moveDirection.x, moveDirection.y, moveDirection.z);
+        Vector3 move = transform.TransformDirection(moveDirection);
         rigidBody.MovePosition(rigidBody.position + move * moveSpeed * Time.fixedDeltaTime);
 
         ////
