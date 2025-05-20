@@ -18,10 +18,6 @@ public class PlayerMovement : MonoBehaviour
     private float throttle = 0.0f; /// Increases and decreases what percentage of the main engines output will be used 
     public float ThrottlePercentagePerSecond = 50.0f;
 
-    bool holdingStrafeKey = false; // Determines whether movement keys will turn or strafe the ship, Shouldn't do both
-    //bool strafingLeft     = false;
-    //bool strafingRight    = false;
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -65,7 +61,7 @@ public class PlayerMovement : MonoBehaviour
             Debug.Log("Thottle: " + throttle); 
         }
 
-        /// TURNING
+        /// TURNING / STRAFING
 
         float yaw   = yawAction.ReadValue<float>();
         float pitch = pitchAction.ReadValue<float>();
@@ -75,22 +71,36 @@ public class PlayerMovement : MonoBehaviour
         if (pitch != 0) { Debug.Log("Pitch: " + pitch); }
         if (roll != 0) { Debug.Log("Roll: " + roll); }
 
-        /// 
+        if (input.actions["StrafeToggle"].ReadValue<float>() <= 0.0f)
+        {
+            if (yaw > 0) { FireThrusterGroup(ThrusterGroup.YawLeft); }
+            else if (yaw < 0) { FireThrusterGroup(ThrusterGroup.YawRight); }
+            if (pitch > 0) { FireThrusterGroup(ThrusterGroup.PitchRight); }
+            else if (pitch < 0) { FireThrusterGroup(ThrusterGroup.PitchLeft); }
+            if (roll > 0) { FireThrusterGroup(ThrusterGroup.RollRight); }
+            else if (roll < 0) { FireThrusterGroup(ThrusterGroup.RollLeft); }
+        }
+        else
+        {
+            if (yaw > 0) { FireThrusterGroup(ThrusterGroup.Right); }
+            else if (yaw < 0) { FireThrusterGroup(ThrusterGroup.Left); }
+            if (pitch > 0) { FireThrusterGroup(ThrusterGroup.Backward); }
+            else if (pitch < 0) { FireThrusterGroup(ThrusterGroup.Forward); }
+        }
+        if (input.actions["StrafeUp"].ReadValue<float>() > 0.0f) { FireThrusterGroup(ThrusterGroup.Up); }
+        if (input.actions["StrafeDown"].ReadValue<float>() > 0.0f) { FireThrusterGroup(ThrusterGroup.Down); }
     }
 
     void FireThrusterGroup(ThrusterGroup group, float percentagePower = 1.0f)
     {
+        Debug.Log("Firing Thruster Group: " + group);
+
         foreach (var thruster in thrusters)
         {
-            if (thruster.Group == group)
+            if ((thruster.Group & group) != 0) // Check it has the flag (doesn't have to be the ONLY flag enabled)
             {
                 thruster.Fire(rigidBody, percentagePower);
             }
         }
-    }
-
-    public void OnStrafeLeft(InputAction.CallbackContext context)
-    {
-        Debug.Log("TestStrafeLeft");
     }
 }

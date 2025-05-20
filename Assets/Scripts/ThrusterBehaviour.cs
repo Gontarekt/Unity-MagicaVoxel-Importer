@@ -24,17 +24,44 @@ public class ThrusterBehaviour : MonoBehaviour
     public ThrusterGroup Group;
     public float ThrustForce = 3000;
     public bool isEngine     = false; // if true, thrust is controlled by Throttle
+    public float ParticleStopDelay = 0.1f; // How long after firing stops/last checked to stop emission
+    private float stopTimer = 0.0f;
+
+    private void Update()
+    {
+        /// STOP PARTICLE EMISSION AFTER DELAY
+
+        stopTimer += Time.deltaTime;
+        if (stopTimer >= ParticleStopDelay)
+        {
+            ParticleSystem particles = GetComponent<ParticleSystem>();
+            particles.Stop();
+        }
+    }
 
     // for percentage, use values between 0 and 1. 1 is 100%.
     public void Fire(Rigidbody target, float percentageThrustToUse = 1.0f)
     {
+        //Debug.Log("Firing Thruster of Group: " + Group);
+
+        /// THRUST
+
         Vector3 force = (-transform.forward) * (ThrustForce * percentageThrustToUse); // Forward direction of thruster is where thrust is expelled, force will be opposite direction.
         target.AddForceAtPosition(force, transform.position);
+
+        /// THRUST PARTICLES
+
+        ParticleSystem particles = GetComponent<ParticleSystem>();
+        if (!particles.isPlaying)
+        {
+            particles.Play();
+        }
+        stopTimer = 0.0f;    
     }
 
     void OnDrawGizmos()
     {
-        Gizmos.color = Color.red;
+        Gizmos.color = isEngine ? Color.magenta : Color.red;
         Gizmos.DrawSphere(transform.position, 0.1f);
         Gizmos.DrawLine(transform.position, transform.position + transform.forward);
     }
