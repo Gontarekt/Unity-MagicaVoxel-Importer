@@ -262,10 +262,6 @@ MonoBehaviour:
       m_Calls: []
   m_ActionEvents:
   - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 351f2ccd-1f9f-44bf-9bec-d62ac5c5f408
-    m_ActionName: 'Player/Move[/Keyboard/w,/Keyboard/upArrow,/Keyboard/s,/Keyboard/downArrow,/Keyboard/a,/Keyboard/leftArrow,/Keyboard/d,/Keyboard/rightArrow,/Keyboard/space,/Keyboard/f,/Keyboard/leftCtrl,/Keyboard/c]'
-  - m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1105643835002276345}
         m_TargetAssemblyTypeName: PlayerBehaviour, Assembly-CSharp
@@ -325,6 +321,54 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 9630ea3c-41c2-46d5-8dc3-fd257299d2e5
     m_ActionName: 'Player/Roll[/Keyboard/e,/Keyboard/q]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 6860688e-ae63-4d32-b101-71264dab0037
+    m_ActionName: 'Player/Acceleration[/Keyboard/leftCtrl,/Keyboard/leftShift]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2973506595679776279}
+        m_TargetAssemblyTypeName: PlayerMovement, Assembly-CSharp
+        m_MethodName: OnStrafeLeft
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: d21ba2ba-6bbc-4d20-a2ce-2f53ff9f846d
+    m_ActionName: 'Player/StrafeLeft[/Keyboard/leftShift,/Keyboard/a]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 5d0beeee-1d3a-4307-ad55-53bfd2769ad5
+    m_ActionName: 'Player/StrafeRight[/Keyboard/leftShift,/Keyboard/a]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: b0bce568-54e6-4b52-9b74-c3ed181b7a2c
+    m_ActionName: 'Player/StrafeDown[/Keyboard/f,/Keyboard/c]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: f27248b5-59af-4604-849f-451d127df61e
+    m_ActionName: 'Player/StrafeUp[/Keyboard/space]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 5fb9f870-b382-4eed-b7cb-6f06b8f47708
+    m_ActionName: 'Player/Reverse[/Keyboard/leftShift,/Keyboard/s]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: aa0f509d-e6b0-4697-9717-2eeedd20299c
+    m_ActionName: 'Player/ForwardThrust[/Mouse/rightButton,/Keyboard/w]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 9c523589-3745-4525-96df-52e06fe2dafa
+    m_ActionName: 'Player/Pitch[/Keyboard/w,/Keyboard/s]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: f8b5186a-800d-419e-9d0d-a04722a4709c
+    m_ActionName: 'Player/Roll[/Keyboard/e,/Keyboard/q]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: Keyboard&Mouse
   m_DefaultActionMap: Player
@@ -342,6 +386,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c222db7d0a6b1f429158e5d0e639fa5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ThrottlePercentagePerSecond: 50
 --- !u!1 &8396961030131033984
 GameObject:
   m_ObjectHideFlags: 0
@@ -386,8 +431,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ef6057b588efa547a8d61ce0f06b20f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Group: 0
-  ThrustForce: 3000
+  Group: 2048
+  ThrustForce: 300000
+  isEngine: 1
 --- !u!1001 &5508170571501484206
 PrefabInstance:
   m_ObjectHideFlags: 0

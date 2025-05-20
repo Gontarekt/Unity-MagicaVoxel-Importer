@@ -14,7 +14,8 @@ using System;
     YawLeft    = 1 << 7,
     YawRight   = 1 << 8,
     PitchLeft  = 1 << 9,
-    PitchRight = 1 << 10
+    PitchRight = 1 << 10,
+    ForwardEngines = 1 << 11
 }
 
 
@@ -22,10 +23,13 @@ public class ThrusterBehaviour : MonoBehaviour
 {
     public ThrusterGroup Group;
     public float ThrustForce = 3000;
+    public bool isEngine     = false; // if true, thrust is controlled by Throttle
 
-    public void Fire(Rigidbody target)
+    // for percentage, use values between 0 and 1. 1 is 100%.
+    public void Fire(Rigidbody target, float percentageThrustToUse = 1.0f)
     {
-         
+        Vector3 force = (-transform.forward) * (ThrustForce * percentageThrustToUse); // Forward direction of thruster is where thrust is expelled, force will be opposite direction.
+        target.AddForceAtPosition(force, transform.position);
     }
 
     void OnDrawGizmos()
