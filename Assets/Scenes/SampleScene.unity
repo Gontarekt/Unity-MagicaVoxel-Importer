@@ -167,15 +167,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7182596813923096837, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
+      propertyPath: m_Mass
+      value: 14000
+      objectReference: {fileID: 0}
+    - target: {fileID: 7182596813923096837, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
+      propertyPath: m_ImplicitCom
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7182596813923096837, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
+      propertyPath: m_CenterOfMass.y
+      value: -7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7182596813923096837, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
+      propertyPath: m_CenterOfMass.z
+      value: -7
+      objectReference: {fileID: 0}
     - target: {fileID: 8044233993759184516, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2222881062528274134, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8044233993759184516, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 270907554}
   m_SourcePrefab: {fileID: 100100000, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
+--- !u!1 &270907547 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8044233993759184516, guid: d05bbf232ec5ad341b71822d176b7cc0, type: 3}
+  m_PrefabInstance: {fileID: 41053527}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &270907554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270907547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c222db7d0a6b1f429158e5d0e639fa5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  CentreOfMass: {x: 0, y: 0, z: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
