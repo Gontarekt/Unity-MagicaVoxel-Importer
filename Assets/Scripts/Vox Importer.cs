@@ -26,6 +26,13 @@ public class VoxImporter : ScriptedImporter
 
     public override void OnImportAsset(AssetImportContext ctx)
     {
+        //// PREP VARIABLES
+        
+        Voxel[] voxels;
+        uint[] colourPallete = new uint[256];
+
+        //// START FILE STREAM
+
         //byte[] bytes = File.ReadAllBytes(ctx.assetPath);
         FileStream fileStream = File.Open(ctx.assetPath, FileMode.Open);
         BinaryReader binaryReader = new BinaryReader(fileStream);
@@ -63,12 +70,26 @@ public class VoxImporter : ScriptedImporter
                     break;
                 case "XYZI":
                     int numVoxels = binaryReader.ReadInt32();
+
+                    voxels = new Voxel[numVoxels];
+
                     for (int voxelNum = 0; voxelNum < numVoxels; voxelNum++)
                     {
                         byte x = binaryReader.ReadByte();
                         byte y = binaryReader.ReadByte();
                         byte z = binaryReader.ReadByte();
                         byte colorIndex = binaryReader.ReadByte(); // Position in RGBA Colour Pallete
+
+                        voxels[voxelNum].x = x;
+                        voxels[voxelNum].y = y;
+                        voxels[voxelNum].z = z;
+                        voxels[voxelNum].colourIndex = colorIndex;
+
+                        //// TEMP // Create cube for each voxel
+                        //var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        //cube.transform.position = new Vector3(x, y, z);
+                        //ctx.AddObjectToAsset(voxelNum.ToString(), cube);
+                        ///
                     }
 
                     break;
@@ -84,6 +105,8 @@ public class VoxImporter : ScriptedImporter
                         byte green = binaryReader.ReadByte();
                         byte blue  = binaryReader.ReadByte();
                         byte alpha = binaryReader.ReadByte();
+
+                        colourPallete[i] = (uint)((alpha << 24) | (red << 16) | (green << 8) | blue);
                     }
 
                     break;
@@ -94,7 +117,8 @@ public class VoxImporter : ScriptedImporter
 
         if (!customPalleteExists)
         {
-            uint[] default_palette = {
+            /// MagicaVoxel Default Pallete
+            colourPallete = new uint[]{
                 0x00000000, 0xffffffff, 0xffccffff, 0xff99ffff, 0xff66ffff, 0xff33ffff, 0xff00ffff, 0xffffccff, 0xffccccff, 0xff99ccff, 0xff66ccff, 0xff33ccff, 0xff00ccff, 0xffff99ff, 0xffcc99ff, 0xff9999ff,
                 0xff6699ff, 0xff3399ff, 0xff0099ff, 0xffff66ff, 0xffcc66ff, 0xff9966ff, 0xff6666ff, 0xff3366ff, 0xff0066ff, 0xffff33ff, 0xffcc33ff, 0xff9933ff, 0xff6633ff, 0xff3333ff, 0xff0033ff, 0xffff00ff,
                 0xffcc00ff, 0xff9900ff, 0xff6600ff, 0xff3300ff, 0xff0000ff, 0xffffffcc, 0xffccffcc, 0xff99ffcc, 0xff66ffcc, 0xff33ffcc, 0xff00ffcc, 0xffffcccc, 0xffcccccc, 0xff99cccc, 0xff66cccc, 0xff33cccc,
@@ -114,6 +138,13 @@ public class VoxImporter : ScriptedImporter
             };
         }
 
+        //// CREATE OBJECT FROM DESERIALIZED PROPERTIES
+
+        /// TODO
+
+        //// CLOSE FILE / END
+
+        binaryReader.Close();
         fileStream.Close();
     }
 }
