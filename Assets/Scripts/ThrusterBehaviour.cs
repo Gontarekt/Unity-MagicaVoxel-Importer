@@ -3,19 +3,20 @@ using System;
 
 [Flags] public enum ThrusterGroup
 { 
-    Forward    = 0,
-    Backward   = 1 << 0,
-    Left       = 1 << 1,
-    Right      = 1 << 2,
-    Up         = 1 << 3,
-    Down       = 1 << 4,
-    RollLeft   = 1 << 5,
-    RollRight  = 1 << 6,
-    YawLeft    = 1 << 7,
-    YawRight   = 1 << 8,
-    PitchLeft  = 1 << 9,
-    PitchRight = 1 << 10,
-    ForwardEngines = 1 << 11
+    None      = 0,
+    Backward  = 1 << 0,
+    Left      = 1 << 1,
+    Right     = 1 << 2,
+    Up        = 1 << 3,
+    Down      = 1 << 4,
+    RollLeft  = 1 << 5,
+    RollRight = 1 << 6,
+    YawLeft   = 1 << 7,
+    YawRight  = 1 << 8,
+    PitchDown = 1 << 9,
+    PitchUp   = 1 << 10,
+    ForwardEngines = 1 << 11,
+    Forward   = 1 << 12
 }
 
 

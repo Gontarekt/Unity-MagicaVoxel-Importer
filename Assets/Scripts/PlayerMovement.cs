@@ -75,15 +75,15 @@ public class PlayerMovement : MonoBehaviour
         {
             if (yaw > 0) { FireThrusterGroup(ThrusterGroup.YawLeft); }
             else if (yaw < 0) { FireThrusterGroup(ThrusterGroup.YawRight); }
-            if (pitch > 0) { FireThrusterGroup(ThrusterGroup.PitchRight); }
-            else if (pitch < 0) { FireThrusterGroup(ThrusterGroup.PitchLeft); }
+            if (pitch > 0) { FireThrusterGroup(ThrusterGroup.PitchUp); }
+            else if (pitch < 0) { FireThrusterGroup(ThrusterGroup.PitchDown); }
             if (roll > 0) { FireThrusterGroup(ThrusterGroup.RollRight); }
             else if (roll < 0) { FireThrusterGroup(ThrusterGroup.RollLeft); }
         }
         else
         {
-            if (yaw > 0) { FireThrusterGroup(ThrusterGroup.Right); }
-            else if (yaw < 0) { FireThrusterGroup(ThrusterGroup.Left); }
+            if (yaw > 0) { FireThrusterGroup(ThrusterGroup.Left); }
+            else if (yaw < 0) { FireThrusterGroup(ThrusterGroup.Right); }
             if (pitch > 0) { FireThrusterGroup(ThrusterGroup.Backward); }
             else if (pitch < 0) { FireThrusterGroup(ThrusterGroup.Forward); }
         }
