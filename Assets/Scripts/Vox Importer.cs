@@ -28,7 +28,7 @@ public class VoxImporter : ScriptedImporter
     {
         //// PREP VARIABLES
         
-        Voxel[] voxels;
+        Voxel[] voxels = null;
         uint[] colourPallete = new uint[256];
 
         //// START FILE STREAM
@@ -83,13 +83,7 @@ public class VoxImporter : ScriptedImporter
                         voxels[voxelNum].x = x;
                         voxels[voxelNum].y = y;
                         voxels[voxelNum].z = z;
-                        voxels[voxelNum].colourIndex = colorIndex;
-
-                        //// TEMP // Create cube for each voxel
-                        //var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        //cube.transform.position = new Vector3(x, y, z);
-                        //ctx.AddObjectToAsset(voxelNum.ToString(), cube);
-                        ///
+                        voxels[voxelNum].colourIndex = colorIndex;                       
                     }
 
                     break;
@@ -141,6 +135,19 @@ public class VoxImporter : ScriptedImporter
         //// CREATE OBJECT FROM DESERIALIZED PROPERTIES
 
         /// TODO
+        Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
+
+        if (voxelMesh != null)
+        {
+            //MeshFilter meshFilter = new MeshFilter();
+            //meshFilter.mesh = voxelMesh;
+            //ctx.AddObjectToAsset("VoxelMesh", meshFilter);
+
+            voxelMesh.RecalculateBounds();
+            voxelMesh.RecalculateNormals();
+            ctx.AddObjectToAsset("VoxelMesh", voxelMesh);
+            ctx.SetMainObject(voxelMesh);
+        }
 
         //// CLOSE FILE / END
 

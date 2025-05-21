@@ -9,3 +9,24 @@ public struct Voxel
     //public float resistance;
     //public bool explosive;
 }
+
+
+
+public class VoxelHelper
+{
+    public static Mesh CalculateMesh(Voxel[] voxels)
+    {
+        if (voxels == null) return null;
+
+        //// CREATE MESH
+
+        var mesh = new Mesh { name = "VoxelMesh" };
+
+        foreach (Voxel voxel in voxels)
+        {
+
+        }
+
+        return mesh;
+    }
+}
