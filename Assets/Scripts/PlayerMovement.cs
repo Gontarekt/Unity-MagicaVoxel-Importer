@@ -16,7 +16,7 @@ public class PlayerMovement : MonoBehaviour
 
     private List<ThrusterBehaviour> thrusters = new();
     private float throttle = 0.0f; /// Increases and decreases what percentage of the main engines output will be used 
-    public float ThrottlePercentagePerSecond = 50.0f;
+    [SerializeField] private float ThrottlePercentagePerSecond = 50.0f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

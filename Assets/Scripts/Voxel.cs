@@ -1,5 +1,16 @@
 using UnityEngine;
 
+
+
+/*
+ * Unity Mesh Documentation:
+ * https://docs.unity3d.com/6000.1/Documentation/ScriptReference/Mesh.html
+ */
+
+
+
+// MUST be Serializable so that Importing voxel assets also stores a voxel array.
+[System.Serializable] 
 public struct Voxel
 {
     public byte x, y, z, colourIndex;

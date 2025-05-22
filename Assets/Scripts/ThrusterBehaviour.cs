@@ -22,10 +22,10 @@ using System;
 
 public class ThrusterBehaviour : MonoBehaviour
 {
-    public ThrusterGroup Group;
-    public float ThrustForce = 3000;
-    public bool isEngine     = false; // if true, thrust is controlled by Throttle
-    public float ParticleStopDelay = 0.1f; // How long after firing stops/last checked to stop emission
+    [SerializeField] public ThrusterGroup Group;
+    [SerializeField] private float ThrustForce = 3000;
+    [SerializeField] private bool isEngine     = false; // if true, thrust is controlled by Throttle
+    [SerializeField] private float ParticleStopDelay = 0.1f; // How long after firing stops/last checked to stop emission
     private float stopTimer = 0.0f;
 
     private void Update()

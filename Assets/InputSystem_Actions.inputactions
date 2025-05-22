@@ -239,7 +239,7 @@
                 {
                     "name": "negative",
                     "id": "a239a716-8c8d-4447-bd9f-415110349e30",
-                    "path": "<Keyboard>/e",
+                    "path": "<Keyboard>/q",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
@@ -250,7 +250,7 @@
                 {
                     "name": "positive",
                     "id": "6ba4fb59-3a98-4fe2-930c-04eedc8e0a04",
-                    "path": "<Keyboard>/q",
+                    "path": "<Keyboard>/e",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",

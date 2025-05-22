@@ -8,4 +8,4 @@ ScriptedImporter:
   assetBundleName: 
   assetBundleVariant: 
   script: {fileID: 11500000, guid: 3931528e8673b1841a5779b186cf28d6, type: 3}
-  versionNum: 0
+  addVoxelDataScript: 1

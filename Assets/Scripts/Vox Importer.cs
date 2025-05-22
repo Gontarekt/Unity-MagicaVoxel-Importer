@@ -12,7 +12,11 @@ using UnityEngine.UIElements;
  * MagicaVoxel vox file format Documentation:
  * https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt
  * 
- * In order for variables to show on Inspector to be edited, you must declare it as a SerializeField!
+ * Unity Mesh Documentation:
+ * https://docs.unity3d.com/6000.1/Documentation/ScriptReference/Mesh.html
+ * 
+ * In order for variables to show on Inspector to be edited, you must declare it as a SerializeField! I believe it gets stored in a meta file along with other import settings.
+ * If you want data to persist, e.g. values set to a Monobehaviour Script, you must add SerializeField to the variables.
  * After making edits to the importer, right click on the asset and click 'Reimport' and it should update.
  */
 
@@ -21,26 +25,27 @@ using UnityEngine.UIElements;
 [ScriptedImporter(1, "vox")] // Looks for vox file-type
 public class VoxImporter : ScriptedImporter
 {
-    [SerializeField]
-    private int versionNum; // No real reason to serialize this, just an example!
+
+    //[SerializeField] private int versionNum; // No real reason to serialize this, just an example!
+    [SerializeField] private bool addVoxelDataScript = false; // Store the voxels as a component on asset
 
     public override void OnImportAsset(AssetImportContext ctx)
     {
         //// PREP VARIABLES
         
-        Voxel[] voxels = null;
+        Voxel[] voxels       = null;
         uint[] colourPallete = new uint[256];
 
         //// START FILE STREAM
 
         //byte[] bytes = File.ReadAllBytes(ctx.assetPath);
-        FileStream fileStream = File.Open(ctx.assetPath, FileMode.Open);
+        FileStream fileStream     = File.Open(ctx.assetPath, FileMode.Open);
         BinaryReader binaryReader = new BinaryReader(fileStream);
 
         //// FILE STRUCTURE / HEADER
 
-        char[] id = binaryReader.ReadChars(4); ;
-        versionNum = binaryReader.ReadInt32();
+        char[] id      = binaryReader.ReadChars(4);
+        int versionNum = binaryReader.ReadInt32();
 
         //// CHUNK STRUCTURE
         // id of 'MAIN' should be initial chunk, and parent of all other chunks, the importer should read children chunk recursively.
@@ -134,20 +139,45 @@ public class VoxImporter : ScriptedImporter
 
         //// CREATE OBJECT FROM DESERIALIZED PROPERTIES
 
-        /// TODO
+        Debug.Log("VoxelNum: " + voxels.Length);
+
+        var gameObject = new GameObject();
         Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
 
         if (voxelMesh != null)
         {
-            //MeshFilter meshFilter = new MeshFilter();
-            //meshFilter.mesh = voxelMesh;
-            //ctx.AddObjectToAsset("VoxelMesh", meshFilter);
-
             voxelMesh.RecalculateBounds();
             voxelMesh.RecalculateNormals();
-            ctx.AddObjectToAsset("VoxelMesh", voxelMesh);
-            ctx.SetMainObject(voxelMesh);
+
+            var meshFilter  = gameObject.AddComponent<MeshFilter>();
+            meshFilter.mesh = voxelMesh;
+            gameObject.AddComponent<MeshRenderer>();        
         }
+
+        if (addVoxelDataScript)
+        {
+            var voxelData = gameObject.AddComponent<VoxelHandler>();
+            voxelData.voxels = voxels;
+
+            //Debug.Log("Adding Voxel Data to Asset");
+            //VoxelData voxelData = ScriptableObject.CreateInstance<VoxelData>();
+            //voxelData.voxels = voxels;
+            //voxelData.name = "VoxelData";
+            //ctx.AddObjectToAsset("VoxelData", voxelData);
+
+            /// Attempted Solution : Storing voxels in a json file 
+            //var json = JsonUtility.ToJson(new VoxelArrayWrapper { voxels = voxels });
+            //var textFile = new TextAsset(json) { name = "VoxelDataJSON" };
+            //string assetName = Path.GetFileNameWithoutExtension(ctx.assetPath);
+            //using (StreamWriter streamWriter = File.CreateText(Application.dataPath + "/Models/Voxels/" + assetName + ".txt"))
+            //{
+            //    streamWriter.Write(json);
+            //}
+            ///
+        }
+
+        ctx.AddObjectToAsset("VoxelObject", gameObject);
+        ctx.SetMainObject(gameObject);
 
         //// CLOSE FILE / END
 
@@ -156,6 +186,13 @@ public class VoxImporter : ScriptedImporter
     }
 }
 
+//// Added this just because json couldn't write the raw array of voxels.
+//[System.Serializable]
+//class VoxelArrayWrapper
+//{
+//    public Voxel[] voxels;
+//}
+
 //// INSPECTOR
 
 [CustomEditor(typeof(VoxImporter))]
@@ -163,9 +200,10 @@ public class CubeImporterEditor : ScriptedImporterEditor
 {
     public override void OnInspectorGUI()
     {
-        var versionNum = new GUIContent("Version Num");
-        var prop = serializedObject.FindProperty("versionNum");
-        EditorGUILayout.PropertyField(prop, versionNum);
+        var addVoxelDataScript = new GUIContent("Add Voxel Data Script");
+        var prop = serializedObject.FindProperty("addVoxelDataScript");
+        EditorGUILayout.PropertyField(prop, addVoxelDataScript);
+
         base.ApplyRevertGUI();
     }
 }
