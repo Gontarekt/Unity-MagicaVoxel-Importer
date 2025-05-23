@@ -8,6 +8,8 @@ using System;
 /*
  * Unity Mesh Documentation:
  * https://docs.unity3d.com/6000.1/Documentation/ScriptReference/Mesh.html
+ * 
+ * Unity uses CLOCKWISE winding order for Faces
  */
 
 
@@ -54,28 +56,59 @@ public class VoxelHelper
 
             /// VERTICES
 
+            // Front
             newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
             newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
             newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
-
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+            // Back
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
             newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
             newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+            // Left
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
+            // Right
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
             newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
             newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+            // Top
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
+            // Bottom
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
+
+            /// UVs
+            
+            for (int i = 0; i < 6; i++)
+            {
+                newUV.Add(new Vector2(0, 1));
+                newUV.Add(new Vector2(1, 1));
+                newUV.Add(new Vector2(1, 0));
+                newUV.Add(new Vector2(0, 0));
+            }
 
             /// INDICES
-
-            int o = 6 * voxelNum; // Offset between voxels
-            int[] basicCubeIndices = new int[36] {
-                 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o,   // Front Face
-                 4 + o, 0 + o, 3 + o, 3 + o, 7 + o, 4 + o,   // Top Face
-                 4 + o, 5 + o, 1 + o, 1 + o, 0 + o, 4 + o,   // Left Face
-                 3 + o, 2 + o, 6 + o, 6 + o, 7 + o, 3 + o,   // Right Face
-                 1 + o, 5 + o, 6 + o, 6 + o, 2 + o, 1 + o,   // Bottom Face
-                 7 + o, 6 + o, 5 + o, 5 + o, 4 + o, 7 + o    // Back Face
+            
+            int o = 24 * voxelNum; // Offset between voxels
+            int[] cubeIndices = new int[36] {
+                0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o,		// Front Face
+			    4 + o, 5 + o, 6 + o, 6 + o, 7 + o, 4 + o,		// Back Face
+			    8 + o, 9 + o, 10 + o, 10 + o, 11 + o, 8 + o,	// Left Face
+			    12 + o, 13 + o, 14 + o, 14 + o, 15 + o, 12 + o, // Right Face
+			    16 + o, 17 + o, 18 + o, 18 + o, 19 + o, 16 + o, // Top Face
+			    20 + o, 21 + o, 22 + o, 22 + o, 23 + o, 20 + o  // Bottom Face
             };
-            newTriangles.AddRange(basicCubeIndices);
+            newTriangles.AddRange(cubeIndices);
 
             voxelNum++;
         }
@@ -87,3 +120,29 @@ public class VoxelHelper
         return mesh;
     }
 }
+
+
+/* 8 Vertex Cube
+    // Front
+    newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
+    newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+    newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+    newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
+    // Back
+    newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
+    newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
+    newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
+    newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+    
+    /// INDICES
+    
+    int o = 6 * voxelNum; // Offset between voxels
+    int[] cubeIndices = new int[36] {
+         0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o,   // Front Face
+         4 + o, 0 + o, 3 + o, 3 + o, 7 + o, 4 + o,   // Top Face
+         4 + o, 5 + o, 1 + o, 1 + o, 0 + o, 4 + o,   // Left Face
+         3 + o, 2 + o, 6 + o, 6 + o, 7 + o, 3 + o,   // Right Face
+         1 + o, 5 + o, 6 + o, 6 + o, 2 + o, 1 + o,   // Bottom Face
+         7 + o, 6 + o, 5 + o, 5 + o, 4 + o, 7 + o    // Back Face
+    };
+*/

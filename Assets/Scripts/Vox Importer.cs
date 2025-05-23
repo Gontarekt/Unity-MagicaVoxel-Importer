@@ -153,10 +153,17 @@ public class VoxImporter : ScriptedImporter
             voxelMesh.RecalculateBounds();
             voxelMesh.RecalculateNormals();
 
-            var meshFilter  = gameObject.AddComponent<MeshFilter>();
+            var meshFilter = gameObject.AddComponent<MeshFilter>();
             meshFilter.mesh = voxelMesh;
             var meshRenderer = gameObject.AddComponent<MeshRenderer>();
-            meshRenderer.material = new Material(Shader.Find("Standard"));
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            if (material != null) {
+                material.name = "VoxelMaterial";
+                material.color = Color.gray;
+                meshRenderer.sharedMaterial = material;
+                ctx.AddObjectToAsset("Material", material); 
+            }
+            else { Debug.Log("Material is Null!"); }
         }
 
         if (addVoxelDataScript)
