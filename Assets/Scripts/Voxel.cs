@@ -47,6 +47,10 @@ public class VoxelHelper
         List<Vector2> newUV       = new List<Vector2>();
         List<int> newTriangles    = new List<int>();
 
+        //// TEMP // Just to render the horribly optimised models for now
+        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        //// TEMP
+
         int voxelNum = 0;
         foreach (Voxel voxel in voxels)
         {
@@ -113,7 +117,12 @@ public class VoxelHelper
             voxelNum++;
 
             //// DEBUG
-            //if (voxelNum >= 2000)
+            //if (voxelNum >= 2500)
+            //{
+            //    break;
+            //}
+            // Max Limit if using the standard 16 bit index buffers, 32 bit ideally should NOT be used!
+            //if(newVertices.Count >= 65000)
             //{
             //    break;
             //}
