@@ -143,15 +143,20 @@ public class VoxImporter : ScriptedImporter
 
         var gameObject = new GameObject();
         Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
+        ctx.AddObjectToAsset("Mesh", voxelMesh);
 
         if (voxelMesh != null)
         {
+            Debug.Log("Voxel Mesh not Null!"); //// DEBUG
+            Debug.Log("VoxelMesh Vertices: " + voxelMesh.vertices.Length + " Indices: " + voxelMesh.triangles.Length); //// DEBUG
+
             voxelMesh.RecalculateBounds();
             voxelMesh.RecalculateNormals();
 
             var meshFilter  = gameObject.AddComponent<MeshFilter>();
             meshFilter.mesh = voxelMesh;
-            gameObject.AddComponent<MeshRenderer>();        
+            var meshRenderer = gameObject.AddComponent<MeshRenderer>();
+            meshRenderer.material = new Material(Shader.Find("Standard"));
         }
 
         if (addVoxelDataScript)
