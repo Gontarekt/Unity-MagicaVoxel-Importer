@@ -57,38 +57,38 @@ public class VoxelHelper
             /// VERTICES
 
             // Front
-            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
             // Back
-            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
             // Left
-            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
             // Right
-            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
-            // Top
-            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
             newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
-            // Bottom
-            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
-            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
             newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
+            // Top
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
+            // Bottom
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
+            newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
+            newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
 
             /// UVs
-            
+
             for (int i = 0; i < 6; i++)
             {
                 newUV.Add(new Vector2(0, 1));
@@ -109,8 +109,15 @@ public class VoxelHelper
 			    20 + o, 21 + o, 22 + o, 22 + o, 23 + o, 20 + o  // Bottom Face
             };
             newTriangles.AddRange(cubeIndices);
-
+        
             voxelNum++;
+
+            //// DEBUG
+            //if (voxelNum >= 2000)
+            //{
+            //    break;
+            //}
+            //// DEBUG
         }
 
         mesh.vertices  = newVertices.ToArray();
