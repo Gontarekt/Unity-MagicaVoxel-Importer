@@ -10,6 +10,9 @@ using System;
  * https://docs.unity3d.com/6000.1/Documentation/ScriptReference/Mesh.html
  * 
  * Unity uses CLOCKWISE winding order for Faces
+ * 
+ * Index Buffer Limit:
+ * https://docs.unity3d.com/6000.1/Documentation/ScriptReference/Mesh-indexFormat.html
  */
 
 
@@ -30,6 +33,7 @@ public struct Voxel
 
 public class VoxelHelper
 {
+    const int COLOUR_PALLETE_SIZE = 256; // This is the total size of Magicavoxel Colour Palletes.
 
     /*
      TODO:
@@ -93,16 +97,23 @@ public class VoxelHelper
 
             /// UVs
 
+            var colourOffset   = 1.0f / COLOUR_PALLETE_SIZE;
+            var colourPosition = colourOffset * voxel.colourIndex;
             for (int i = 0; i < 6; i++)
             {
-                newUV.Add(new Vector2(0, 1));
-                newUV.Add(new Vector2(1, 1));
-                newUV.Add(new Vector2(1, 0));
-                newUV.Add(new Vector2(0, 0));
+                //newUV.Add(new Vector2(0, 1));
+                //newUV.Add(new Vector2(1, 1));
+                //newUV.Add(new Vector2(1, 0));
+                //newUV.Add(new Vector2(0, 0));
+
+                newUV.Add(new Vector2(colourPosition - colourOffset, colourPosition));
+                newUV.Add(new Vector2(colourPosition, colourPosition));
+                newUV.Add(new Vector2(colourPosition, colourPosition - colourOffset));
+                newUV.Add(new Vector2(colourPosition - colourOffset, colourPosition - colourOffset));
             }
 
             /// INDICES
-            
+
             int o = 24 * voxelNum; // Offset between voxels
             int[] cubeIndices = new int[36] {
                 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o,		// Front Face

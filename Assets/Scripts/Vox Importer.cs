@@ -145,6 +145,23 @@ public class VoxImporter : ScriptedImporter
         Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
         ctx.AddObjectToAsset("Mesh", voxelMesh);
 
+        /// TEXTURE
+        
+        var texture = new Texture2D(256, 1, TextureFormat.ARGB32, false);
+        texture.filterMode = FilterMode.Point;
+        for (int pixel = 0; pixel < colourPallete.Length; pixel++)
+        {
+            uint unprocessedColour = colourPallete[pixel];
+            byte a = (byte)((unprocessedColour >> 24) & 0xFF);
+            byte r = (byte)((unprocessedColour >> 16) & 0xFF);
+            byte g = (byte)((unprocessedColour >> 8) & 0xFF);
+            byte b = (byte)((unprocessedColour) & 0xFF);
+            Color32 colour = new Color32(r,g,b,a);
+            texture.SetPixel(pixel, 0, colour);
+        }
+        texture.Apply();
+        ctx.AddObjectToAsset("Texture", texture);
+
         if (voxelMesh != null)
         {
             Debug.Log("Voxel Mesh not Null!"); //// DEBUG
@@ -156,7 +173,11 @@ public class VoxImporter : ScriptedImporter
             var meshFilter = gameObject.AddComponent<MeshFilter>();
             meshFilter.mesh = voxelMesh;
             var meshRenderer = gameObject.AddComponent<MeshRenderer>();
+
+            /// MATERIAL
+
             var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            material.mainTexture = texture;
             if (material != null) {
                 material.name = "VoxelMaterial";
                 material.color = Color.gray;
@@ -169,23 +190,7 @@ public class VoxImporter : ScriptedImporter
         if (addVoxelDataScript)
         {
             var voxelData = gameObject.AddComponent<VoxelHandler>();
-            voxelData.voxels = voxels;
-
-            //Debug.Log("Adding Voxel Data to Asset");
-            //VoxelData voxelData = ScriptableObject.CreateInstance<VoxelData>();
-            //voxelData.voxels = voxels;
-            //voxelData.name = "VoxelData";
-            //ctx.AddObjectToAsset("VoxelData", voxelData);
-
-            /// Attempted Solution : Storing voxels in a json file 
-            //var json = JsonUtility.ToJson(new VoxelArrayWrapper { voxels = voxels });
-            //var textFile = new TextAsset(json) { name = "VoxelDataJSON" };
-            //string assetName = Path.GetFileNameWithoutExtension(ctx.assetPath);
-            //using (StreamWriter streamWriter = File.CreateText(Application.dataPath + "/Models/Voxels/" + assetName + ".txt"))
-            //{
-            //    streamWriter.Write(json);
-            //}
-            ///
+            voxelData.voxels = voxels;      
         }
 
         ctx.AddObjectToAsset("VoxelObject", gameObject);
@@ -197,13 +202,6 @@ public class VoxImporter : ScriptedImporter
         fileStream.Close();
     }
 }
-
-//// Added this just because json couldn't write the raw array of voxels.
-//[System.Serializable]
-//class VoxelArrayWrapper
-//{
-//    public Voxel[] voxels;
-//}
 
 //// INSPECTOR
 
