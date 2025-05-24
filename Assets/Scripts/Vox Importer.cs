@@ -147,6 +147,10 @@ public class VoxImporter : ScriptedImporter
         
         var texture = new Texture2D(256, 1, TextureFormat.ARGB32, false);
         texture.filterMode = FilterMode.Point;
+
+        var emissionTexture = new Texture2D(256, 1, TextureFormat.ARGB32, false);       
+        emissionTexture.filterMode = FilterMode.Point;
+
         for (int pixel = 0; pixel < colourPallete.Length; pixel++)
         {
             uint unprocessedColour = colourPallete[pixel];
@@ -154,28 +158,19 @@ public class VoxImporter : ScriptedImporter
             byte r = (byte)((unprocessedColour >> 16) & 0xFF);
             byte g = (byte)((unprocessedColour >> 8) & 0xFF);
             byte b = (byte)((unprocessedColour) & 0xFF);
+
             Color32 colour = new Color32(r,g,b,a);
             texture.SetPixel(pixel, 0, colour);
+
+            // Emission Colour will be the same as the voxel colour, but factored by emission power
+            Color emissionColour = new Color((r / 255.0f) * emissionPower[pixel], (g / 255.0f) * emissionPower[pixel], (b / 255.0f) * emissionPower[pixel]);
+            emissionTexture.SetPixel(pixel, 0, emissionColour);
         }
+
         texture.Apply();
         texture.name = "Main Texture";
         ctx.AddObjectToAsset("Texture", texture);
 
-        /// EMISSION TEXTURE
-
-        var emissionTexture = new Texture2D(256, 1, TextureFormat.ARGB32, false);
-        emissionTexture.filterMode = FilterMode.Point;
-        for (int pixel = 0; pixel < colourPallete.Length; pixel++)
-        {
-            uint unprocessedColour = colourPallete[pixel];
-            byte r = (byte)((unprocessedColour >> 16) & 0xFF);
-            byte g = (byte)((unprocessedColour >> 8) & 0xFF);
-            byte b = (byte)((unprocessedColour) & 0xFF);
-
-            // Emission Colour will be the same as the voxel colour, but factored by emission power
-            Color colour = new Color((r/255.0f) * emissionPower[pixel], (g / 255.0f) * emissionPower[pixel], (b/ 255.0f) * emissionPower[pixel]);
-            emissionTexture.SetPixel(pixel, 0, colour);
-        }
         emissionTexture.Apply();
         emissionTexture.name = "EmissionMask";
         ctx.AddObjectToAsset("EmissionMap", emissionTexture);
