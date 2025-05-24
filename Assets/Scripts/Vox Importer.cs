@@ -4,6 +4,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.UIElements;
+using UnityEngine.Android;
 
 /*
  * Unity Custom Importer Documentation:
@@ -15,7 +16,7 @@ using UnityEngine.UIElements;
  * Unity Mesh Documentation:
  * https://docs.unity3d.com/6000.1/Documentation/ScriptReference/Mesh.html
  * 
- * In order for variables to show on Inspector to be edited, you must declare it as a SerializeField! I believe it gets stored in a meta file along with other import settings.
+ * In order for variables to show on Inspector to be edited, you must declare it as a SerializeField AND add to the OnInspectorGui() Function!
  * If you want data to persist, e.g. values set to a Monobehaviour Script, you must add SerializeField to the variables.
  * After making edits to the importer, right click on the asset and click 'Reimport' and it should update.
  */
@@ -25,9 +26,8 @@ using UnityEngine.UIElements;
 [ScriptedImporter(1, "vox")] // Looks for vox file-type
 public class VoxImporter : ScriptedImporter
 {
-
-    //[SerializeField] private int versionNum; // No real reason to serialize this, just an example!
     [SerializeField] private bool addVoxelDataScript = false; // Store the voxels as a component on asset
+    [SerializeField] private float[] emissionPower = new float[256]; // Emission power 0 to 1 for each colour index.
 
     public override void OnImportAsset(AssetImportContext ctx)
     {
@@ -141,9 +141,7 @@ public class VoxImporter : ScriptedImporter
 
         Debug.Log("VoxelNum: " + voxels.Length);
 
-        var gameObject = new GameObject();
-        Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
-        ctx.AddObjectToAsset("Mesh", voxelMesh);
+        var gameObject = new GameObject();   
 
         /// TEXTURE
         
@@ -160,7 +158,41 @@ public class VoxImporter : ScriptedImporter
             texture.SetPixel(pixel, 0, colour);
         }
         texture.Apply();
+        texture.name = "Main Texture";
         ctx.AddObjectToAsset("Texture", texture);
+
+        /// EMISSION TEXTURE
+
+        var emissionTexture = new Texture2D(256, 1, TextureFormat.ARGB32, false);
+        emissionTexture.filterMode = FilterMode.Point;
+        for (int pixel = 0; pixel < colourPallete.Length; pixel++)
+        {
+            //if (pixel == 250)
+            //{
+            //    Color colour = new Color(1, 1, 1);
+            //    emissionTexture.SetPixel(pixel, 0, colour);
+            //}
+            //else if (pixel == 249)
+            //{
+            //    Color colour = new Color(0.5f, 0.5f, 0.5f);
+            //    emissionTexture.SetPixel(pixel, 0, colour);
+            //}
+            //else
+            //{
+            //    emissionTexture.SetPixel(pixel, 0, new Color(0, 0, 0));
+            //}
+
+            Color colour = new Color(emissionPower[pixel], emissionPower[pixel], emissionPower[pixel]);
+            emissionTexture.SetPixel(pixel, 0, colour);
+        }
+        emissionTexture.Apply();
+        emissionTexture.name = "EmissionMask";
+        ctx.AddObjectToAsset("EmissionMap", emissionTexture);
+
+        /// MESH
+
+        Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
+        ctx.AddObjectToAsset("Mesh", voxelMesh);
 
         if (voxelMesh != null)
         {
@@ -175,10 +207,16 @@ public class VoxImporter : ScriptedImporter
             var meshRenderer = gameObject.AddComponent<MeshRenderer>();
 
             /// MATERIAL
-
+             
             var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            material.mainTexture = texture;
-            if (material != null) {
+            //var material = new Material(Shader.Find("Custom/VoxelShader"));
+            if (material != null)
+            {
+                material.mainTexture = texture;
+
+                material.EnableKeyword("_EMISSION");
+                material.SetTexture("_EmissionMap", emissionTexture);
+
                 material.name = "VoxelMaterial";
                 material.color = Color.gray;
                 meshRenderer.sharedMaterial = material;
@@ -213,6 +251,10 @@ public class CubeImporterEditor : ScriptedImporterEditor
         var addVoxelDataScript = new GUIContent("Add Voxel Data Script");
         var prop = serializedObject.FindProperty("addVoxelDataScript");
         EditorGUILayout.PropertyField(prop, addVoxelDataScript);
+
+        var emissionPowerDropdown = new GUIContent("ColourIndex Emission Powers");
+        var emissionDropdown = serializedObject.FindProperty("emissionPower");
+        EditorGUILayout.PropertyField(emissionDropdown, emissionPowerDropdown);
 
         base.ApplyRevertGUI();
     }
