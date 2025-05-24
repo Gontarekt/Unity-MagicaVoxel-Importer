@@ -167,22 +167,13 @@ public class VoxImporter : ScriptedImporter
         emissionTexture.filterMode = FilterMode.Point;
         for (int pixel = 0; pixel < colourPallete.Length; pixel++)
         {
-            //if (pixel == 250)
-            //{
-            //    Color colour = new Color(1, 1, 1);
-            //    emissionTexture.SetPixel(pixel, 0, colour);
-            //}
-            //else if (pixel == 249)
-            //{
-            //    Color colour = new Color(0.5f, 0.5f, 0.5f);
-            //    emissionTexture.SetPixel(pixel, 0, colour);
-            //}
-            //else
-            //{
-            //    emissionTexture.SetPixel(pixel, 0, new Color(0, 0, 0));
-            //}
+            uint unprocessedColour = colourPallete[pixel];
+            byte r = (byte)((unprocessedColour >> 16) & 0xFF);
+            byte g = (byte)((unprocessedColour >> 8) & 0xFF);
+            byte b = (byte)((unprocessedColour) & 0xFF);
 
-            Color colour = new Color(emissionPower[pixel], emissionPower[pixel], emissionPower[pixel]);
+            // Emission Colour will be the same as the voxel colour, but factored by emission power
+            Color colour = new Color((r/255.0f) * emissionPower[pixel], (g / 255.0f) * emissionPower[pixel], (b/ 255.0f) * emissionPower[pixel]);
             emissionTexture.SetPixel(pixel, 0, colour);
         }
         emissionTexture.Apply();
@@ -214,8 +205,9 @@ public class VoxImporter : ScriptedImporter
             {
                 material.mainTexture = texture;
 
-                material.EnableKeyword("_EMISSION");
                 material.SetTexture("_EmissionMap", emissionTexture);
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                material.SetColor("_EmissionColor", Color.white);
 
                 material.name = "VoxelMaterial";
                 material.color = Color.gray;
