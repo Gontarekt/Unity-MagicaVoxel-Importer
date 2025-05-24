@@ -27,7 +27,8 @@ using UnityEngine.Android;
 public class VoxImporter : ScriptedImporter
 {
     [SerializeField] private bool addVoxelDataScript = false; // Store the voxels as a component on asset
-    [SerializeField] private float[] emissionPower = new float[256]; // Emission power 0 to 1 for each colour index.
+    [SerializeField] private float[] emissionPower   = new float[256]; // Emission power 0 to 1 for each colour index.
+    [SerializeField] private Vector2[] metallicLevels = new Vector2[256]; // Metalic Power 0 to 1 and Smoothness Value -0.5f to 0.5f (This is because default smoothness is 0.5. I can keep the initialised inspector values this way).
 
     public override void OnImportAsset(AssetImportContext ctx)
     {
@@ -151,6 +152,12 @@ public class VoxImporter : ScriptedImporter
         var emissionTexture = new Texture2D(256, 1, TextureFormat.ARGB32, false);       
         emissionTexture.filterMode = FilterMode.Point;
 
+        var metallicTexture = new Texture2D(256, 1, TextureFormat.ARGB32, false);
+        metallicTexture.filterMode = FilterMode.Point;
+
+        // https://docs.unity3d.com/Manual/StandardShaderMaterialParameterMetallic.html
+        // Metallic levels controlled by Red Channel, Smoothness by Alpha Channel.
+
         for (int pixel = 0; pixel < colourPallete.Length; pixel++)
         {
             uint unprocessedColour = colourPallete[pixel];
@@ -165,6 +172,10 @@ public class VoxImporter : ScriptedImporter
             // Emission Colour will be the same as the voxel colour, but factored by emission power
             Color emissionColour = new Color((r / 255.0f) * emissionPower[pixel], (g / 255.0f) * emissionPower[pixel], (b / 255.0f) * emissionPower[pixel]);
             emissionTexture.SetPixel(pixel, 0, emissionColour);
+
+            // Red channel controls Metallic power, Alpha Channel Controls Smoothness.
+            Color metallicColour = new Color(metallicLevels[pixel].x, 0, 0, 0.5f + metallicLevels[pixel].y);
+            metallicTexture.SetPixel(pixel, 0, metallicColour);
         }
 
         texture.Apply();
@@ -174,6 +185,10 @@ public class VoxImporter : ScriptedImporter
         emissionTexture.Apply();
         emissionTexture.name = "EmissionMask";
         ctx.AddObjectToAsset("EmissionMap", emissionTexture);
+
+        metallicTexture.Apply();
+        metallicTexture.name = "MetallicMask";
+        ctx.AddObjectToAsset("MetallicMap", metallicTexture);
 
         /// MESH
 
@@ -197,13 +212,20 @@ public class VoxImporter : ScriptedImporter
             var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             //var material = new Material(Shader.Find("Custom/VoxelShader"));
             if (material != null)
-            {
-                material.mainTexture = texture;
-
+            {                
+                /// EMISSION
                 material.SetTexture("_EmissionMap", emissionTexture);
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                 material.SetColor("_EmissionColor", Color.white);
 
+                /// METALLIC
+                material.SetTexture("_MetallicGlossMap", metallicTexture);
+                material.SetFloat("_Smoothness", 1f);
+                material.SetFloat("_Metallic", 1f);
+                material.EnableKeyword("_METALLICGLOSSMAP");
+
+                /// BASE MAP
+                material.mainTexture = texture;
                 material.name = "VoxelMaterial";
                 material.color = Color.gray;
                 meshRenderer.sharedMaterial = material;
@@ -242,6 +264,10 @@ public class CubeImporterEditor : ScriptedImporterEditor
         var emissionPowerDropdown = new GUIContent("ColourIndex Emission Powers");
         var emissionDropdown = serializedObject.FindProperty("emissionPower");
         EditorGUILayout.PropertyField(emissionDropdown, emissionPowerDropdown);
+
+        var metallicLevelsDropdown = new GUIContent("ColourIndex Metallic & Smoothness Levels");
+        var metallicDropdown = serializedObject.FindProperty("metallicLevels");
+        EditorGUILayout.PropertyField(metallicDropdown, metallicLevelsDropdown);
 
         base.ApplyRevertGUI();
     }
