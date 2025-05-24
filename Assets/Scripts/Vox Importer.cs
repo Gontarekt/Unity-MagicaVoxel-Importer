@@ -257,18 +257,31 @@ public class CubeImporterEditor : ScriptedImporterEditor
 {
     public override void OnInspectorGUI()
     {
+        base.ApplyRevertGUI();
+
+        //// SCRIPT
+
+        EditorGUILayout.Space();
         var addVoxelDataScript = new GUIContent("Add Voxel Data Script");
         var prop = serializedObject.FindProperty("addVoxelDataScript");
         EditorGUILayout.PropertyField(prop, addVoxelDataScript);
 
+        //// MATERIAL
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Material", EditorStyles.boldLabel);
+        EditorGUILayout.Space();
+
+        /// EMISSION
         var emissionPowerDropdown = new GUIContent("ColourIndex Emission Powers");
         var emissionDropdown = serializedObject.FindProperty("emissionPower");
         EditorGUILayout.PropertyField(emissionDropdown, emissionPowerDropdown);
 
+        /// METALLIC
+        EditorGUILayout.Space();
+        EditorGUILayout.HelpBox("X: Metallic 0 to 1 \nY: Smoothness 0 to 1, 0 being 0.5 (Default Level) & -0.5f being smoothness of 0", MessageType.Info);
         var metallicLevelsDropdown = new GUIContent("ColourIndex Metallic & Smoothness Levels");
         var metallicDropdown = serializedObject.FindProperty("metallicLevels");
-        EditorGUILayout.PropertyField(metallicDropdown, metallicLevelsDropdown);
-
-        base.ApplyRevertGUI();
+        EditorGUILayout.PropertyField(metallicDropdown, metallicLevelsDropdown);      
     }
 }
