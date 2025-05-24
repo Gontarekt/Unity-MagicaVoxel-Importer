@@ -21,7 +21,8 @@ using System;
 [System.Serializable] 
 public struct Voxel
 {
-    public byte x, y, z, colourIndex;
+    public int x, y, z;
+    public byte colourIndex;
     /// ATTRIBUTES
     public float health;
     public float weight; // kg

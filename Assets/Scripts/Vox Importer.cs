@@ -36,6 +36,9 @@ public class VoxImporter : ScriptedImporter
         
         Voxel[] voxels       = null;
         uint[] colourPallete = new uint[256];
+        int sizeX = 0;
+        int sizeY = 0;
+        int sizeZ = 0;
 
         //// START FILE STREAM
 
@@ -69,9 +72,9 @@ public class VoxImporter : ScriptedImporter
                 case "MAIN":
                     break;
                 case "SIZE":
-                    int sizeX = binaryReader.ReadInt32();
-                    int sizeY = binaryReader.ReadInt32();
-                    int sizeZ = binaryReader.ReadInt32();
+                    sizeX = binaryReader.ReadInt32();
+                    sizeY = binaryReader.ReadInt32();
+                    sizeZ = binaryReader.ReadInt32();
 
                     break;
                 case "XYZI":
@@ -81,14 +84,16 @@ public class VoxImporter : ScriptedImporter
 
                     for (int voxelNum = 0; voxelNum < numVoxels; voxelNum++)
                     {
-                        byte x = binaryReader.ReadByte();
-                        byte y = binaryReader.ReadByte();
-                        byte z = binaryReader.ReadByte();
+                        int x = binaryReader.ReadByte();
+                        int y = binaryReader.ReadByte();
+                        int z = binaryReader.ReadByte();
                         byte colorIndex = binaryReader.ReadByte(); // Position in RGBA Colour Pallete
 
+                        // MagicaVoxel uses Z direction for up and down (Gravity direction), swap y and z to match Unity's coordinate system.
+                        // Also to get the model to face forwards, we need to invert the z axis
                         voxels[voxelNum].x = x;
-                        voxels[voxelNum].y = y;
-                        voxels[voxelNum].z = z;
+                        voxels[voxelNum].y = z;
+                        voxels[voxelNum].z = sizeY - 1 - y;
                         voxels[voxelNum].colourIndex = colorIndex;                       
                     }
 
