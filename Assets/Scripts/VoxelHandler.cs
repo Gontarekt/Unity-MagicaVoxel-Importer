@@ -5,6 +5,11 @@ using UnityEditor.Rendering;
 using UnityEngine;
 using static VoxelHandler;
 
+/*
+ * Serialization Documentation:
+ * https://docs.unity3d.com/6000.1/Documentation/Manual/script-serialization-custom-serialization.html
+ */
+
 public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
 {
     public Dictionary<Vector3Int, Voxel> voxels;
@@ -49,6 +54,10 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
                 voxels.Add(position, voxel);
             }
         }
+
+        // Clear serialized field from memory.
+        serializableVoxels.positionKeys  = null;
+        serializableVoxels.voxelElements = null;
     }
 
     /// MONOBEHAVIOUR
@@ -67,16 +76,16 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
         //// DEBUG
         if (voxels != null) 
         { 
-            Debug.Log("Voxel Count: " + voxels.Count); 
-            //if (voxels.Count > 0)
-            //{
-            //    // Just print first voxel for debugging purposes (testing serialization & inspector modifications for example).
-            //    foreach ( var (position,voxel) in voxels)
-            //    {
-            //        Debug.Log("Voxel Health: " + voxel.health);
-            //        break;
-            //    }
-            //}
+            Debug.Log("Voxel Count: " + voxels.Count);
+            if (voxels.Count > 0)
+            {
+                // Just print first voxel for debugging purposes (testing serialization & inspector modifications for example).
+                foreach (var (position, voxel) in voxels)
+                {
+                    Debug.Log("Voxel Health: " + voxel.health);
+                    break;
+                }
+            }
         }
         else { Debug.Log("No Voxels on VoxelHandler script!"); } 
         Debug.Log("FramesPerSecond: " + 1.0f / Time.deltaTime);
