@@ -3,10 +3,54 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Rendering;
 using UnityEngine;
+using static VoxelHandler;
 
-public class VoxelHandler : MonoBehaviour
+public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
 {
-    [SerializeField] public Dictionary<Vector3Int, Voxel> voxels;
+    public Dictionary<Vector3Int, Voxel> voxels;
+    public SerializableVoxels serializableVoxels;
+
+    [Serializable]
+    public struct SerializableVoxels
+    {
+        public Vector3Int[] positionKeys;
+        public Voxel[] voxelElements;
+    }
+
+    /// SERIALIZATION
+
+    public void OnBeforeSerialize()
+    {
+        serializableVoxels = new SerializableVoxels();
+        if (voxels == null) { voxels = new Dictionary<Vector3Int, Voxel>(); }
+
+        var totalVoxels = voxels.Count;
+        serializableVoxels.positionKeys  = new Vector3Int[totalVoxels];
+        serializableVoxels.voxelElements = new Voxel[totalVoxels];
+        int iterator = 0;
+        foreach (var (position,voxel) in voxels)
+        {
+            serializableVoxels.positionKeys[iterator]  = position;
+            serializableVoxels.voxelElements[iterator] = voxel;
+            iterator++;
+        }
+    }
+
+    public void OnAfterDeserialize()
+    {
+        voxels = new Dictionary<Vector3Int, Voxel>();
+        if (serializableVoxels.voxelElements.Length > 0)
+        {
+            for (int i = 0; i <  serializableVoxels.voxelElements.Length; i++)
+            {
+                var voxel    = serializableVoxels.voxelElements[i];
+                var position = serializableVoxels.positionKeys[i];
+                voxels.Add(position, voxel);
+            }
+        }
+    }
+
+    /// MONOBEHAVIOUR
 
     void Awake()
     {
