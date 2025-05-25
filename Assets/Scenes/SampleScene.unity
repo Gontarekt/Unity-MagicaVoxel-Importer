@@ -433,6 +433,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4095714228131473931, guid: 2b60d988c2b065b468fbbadb4208f086, type: 3}
+      propertyPath: serializableVoxels.voxelElements.Array.data[0].health
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6343970869573515059, guid: 2b60d988c2b065b468fbbadb4208f086, type: 3}
       propertyPath: m_Name
       value: Fighter Spaceship

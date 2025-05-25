@@ -36,6 +36,7 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
         }
     }
 
+    // Notably the Inspector calls this after any modification to the Serialized field (serializableVoxels). This as a result updates the voxels dictionary.
     public void OnAfterDeserialize()
     {
         voxels = new Dictionary<Vector3Int, Voxel>();
@@ -63,8 +64,23 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
 
     void Update()
     {
-        if (voxels != null) { Debug.Log("Voxel Count: " + voxels.Count); } else { Debug.Log("No Voxels on VoxelHandler script!"); } 
+        //// DEBUG
+        if (voxels != null) 
+        { 
+            Debug.Log("Voxel Count: " + voxels.Count); 
+            //if (voxels.Count > 0)
+            //{
+            //    // Just print first voxel for debugging purposes (testing serialization & inspector modifications for example).
+            //    foreach ( var (position,voxel) in voxels)
+            //    {
+            //        Debug.Log("Voxel Health: " + voxel.health);
+            //        break;
+            //    }
+            //}
+        }
+        else { Debug.Log("No Voxels on VoxelHandler script!"); } 
         Debug.Log("FramesPerSecond: " + 1.0f / Time.deltaTime);
+        //// DEBUG
     }
 
     void OnDrawGizmos()
