@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.UIElements;
 using UnityEngine.Android;
+using System.Collections.Generic;
 
 /*
  * Unity Custom Importer Documentation:
@@ -34,7 +35,8 @@ public class VoxImporter : ScriptedImporter
     {
         //// PREP VARIABLES
         
-        Voxel[] voxels       = null;
+        //Voxel[] voxels       = null;
+        Dictionary<Vector3Int, Voxel> voxels = new Dictionary<Vector3Int, Voxel>();
         uint[] colourPallete = new uint[256];
         int sizeX = 0;
         int sizeY = 0;
@@ -80,7 +82,7 @@ public class VoxImporter : ScriptedImporter
                 case "XYZI":
                     int numVoxels = binaryReader.ReadInt32();
 
-                    voxels = new Voxel[numVoxels];
+                    //voxels = new Voxel[numVoxels];
 
                     for (int voxelNum = 0; voxelNum < numVoxels; voxelNum++)
                     {
@@ -91,10 +93,16 @@ public class VoxImporter : ScriptedImporter
 
                         // MagicaVoxel uses Z direction for up and down (Gravity direction), swap y and z to match Unity's coordinate system.
                         // Also to get the model to face forwards, we need to invert the z axis
-                        voxels[voxelNum].x = x;
-                        voxels[voxelNum].y = z;
-                        voxels[voxelNum].z = sizeY - 1 - y;
-                        voxels[voxelNum].colourIndex = colorIndex;                       
+
+                        //var voxel = voxels[voxelNum];
+                        //voxel.x = x;
+                        //voxel.y = z;
+                        //voxel.z = sizeY - 1 - y;
+                        //voxel.colourIndex = colorIndex;
+
+                        var voxel         = new Voxel();      
+                        voxel.colourIndex = colorIndex;
+                        voxels.Add(new Vector3Int(x, z, sizeY - 1 - y), voxel);
                     }
 
                     break;
@@ -104,8 +112,6 @@ public class VoxImporter : ScriptedImporter
                     // NOTE: color [0-254] are mapped to palette index [1-255]
                     for (int i = 0; i < 256; i++)
                     {
-                    //for (int i = 0; i <= 254; i++) // From MagicaVoxel docs, not sure if this is correct or not though considering it says 4*256 bytes.
-                    //{
                         byte red   = binaryReader.ReadByte();
                         byte green = binaryReader.ReadByte();
                         byte blue  = binaryReader.ReadByte();
@@ -145,7 +151,7 @@ public class VoxImporter : ScriptedImporter
 
         //// CREATE OBJECT FROM DESERIALIZED PROPERTIES
 
-        Debug.Log("VoxelNum: " + voxels.Length);
+        Debug.Log("VoxelNum: " + voxels.Count);
 
         var gameObject = new GameObject();   
 
