@@ -35,7 +35,6 @@ public class VoxImporter : ScriptedImporter
     {
         //// PREP VARIABLES
         
-        //Voxel[] voxels       = null;
         Dictionary<Vector3Int, Voxel> voxels = new Dictionary<Vector3Int, Voxel>();
         uint[] colourPallete = new uint[256];
         int sizeX = 0;
@@ -44,7 +43,6 @@ public class VoxImporter : ScriptedImporter
 
         //// START FILE STREAM
 
-        //byte[] bytes = File.ReadAllBytes(ctx.assetPath);
         FileStream fileStream     = File.Open(ctx.assetPath, FileMode.Open);
         BinaryReader binaryReader = new BinaryReader(fileStream);
 
@@ -82,8 +80,6 @@ public class VoxImporter : ScriptedImporter
                 case "XYZI":
                     int numVoxels = binaryReader.ReadInt32();
 
-                    //voxels = new Voxel[numVoxels];
-
                     for (int voxelNum = 0; voxelNum < numVoxels; voxelNum++)
                     {
                         int x = binaryReader.ReadByte();
@@ -93,12 +89,6 @@ public class VoxImporter : ScriptedImporter
 
                         // MagicaVoxel uses Z direction for up and down (Gravity direction), swap y and z to match Unity's coordinate system.
                         // Also to get the model to face forwards, we need to invert the z axis
-
-                        //var voxel = voxels[voxelNum];
-                        //voxel.x = x;
-                        //voxel.y = z;
-                        //voxel.z = sizeY - 1 - y;
-                        //voxel.colourIndex = colorIndex;
 
                         var voxel         = new Voxel();      
                         voxel.colourIndex = colorIndex;
