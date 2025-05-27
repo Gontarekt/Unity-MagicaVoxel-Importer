@@ -27,7 +27,7 @@ using System.Collections.Generic;
 [ScriptedImporter(1, "vox")] // Looks for vox file-type
 public class VoxImporter : ScriptedImporter
 {
-    [SerializeField] private bool addVoxelDataScript  = false; // Store the voxels as a component on asset
+    [SerializeField] private bool addVoxelDataScript  = true; // Store the voxels as a component on asset
     [SerializeField] private float[] emissionPower    = new float[256]; // Emission power 0 to 1 for each colour index.
     [SerializeField] private Vector2[] metallicLevels = new Vector2[256]; // Metalic Power 0 to 1 and Smoothness Value -0.5f to 0.5f (This is because default smoothness is 0.5. I can keep the initialised inspector values this way).
 
@@ -112,6 +112,7 @@ public class VoxImporter : ScriptedImporter
 
                     break;
                 default: // UNKNOWN CHUNK
+                    Debug.Log("Unknown MagicaVoxel Chunk!");
                     break;
             }
         }
@@ -194,6 +195,7 @@ public class VoxImporter : ScriptedImporter
         /// MESH
 
         Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
+        //Mesh voxelMesh = VoxelHelper.CalculateGreedyMesh(voxels);
         ctx.AddObjectToAsset("Mesh", voxelMesh);
 
         if (voxelMesh != null)
