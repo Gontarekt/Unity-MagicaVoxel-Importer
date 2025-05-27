@@ -27,7 +27,8 @@ using System.Collections.Generic;
 [ScriptedImporter(1, "vox")] // Looks for vox file-type
 public class VoxImporter : ScriptedImporter
 {
-    [SerializeField] private bool addVoxelDataScript  = true; // Store the voxels as a component on asset
+    [SerializeField] private bool addVoxelDataScript = true; // Store the voxels as a component on asset
+    [SerializeField] private bool useGreedyMeshingAlgorithm = true; 
     [SerializeField] private float[] emissionPower    = new float[256]; // Emission power 0 to 1 for each colour index.
     [SerializeField] private Vector2[] metallicLevels = new Vector2[256]; // Metalic Power 0 to 1 and Smoothness Value -0.5f to 0.5f (This is because default smoothness is 0.5. I can keep the initialised inspector values this way).
 
@@ -194,8 +195,7 @@ public class VoxImporter : ScriptedImporter
 
         /// MESH
 
-        Mesh voxelMesh = VoxelHelper.CalculateMesh(voxels);
-        //Mesh voxelMesh = VoxelHelper.CalculateGreedyMesh(voxels);
+        Mesh voxelMesh = useGreedyMeshingAlgorithm ? VoxelHelper.CalculateGreedyMesh(voxels) : VoxelHelper.CalculateMesh(voxels);
         ctx.AddObjectToAsset("Mesh", voxelMesh);
 
         if (voxelMesh != null)
@@ -268,6 +268,11 @@ public class CubeImporterEditor : ScriptedImporterEditor
         var addVoxelDataScript = new GUIContent("Add Voxel Data Script");
         var prop = serializedObject.FindProperty("addVoxelDataScript");
         EditorGUILayout.PropertyField(prop, addVoxelDataScript);
+
+        EditorGUILayout.Space();
+        var useGreedyMeshing = new GUIContent("Use Greedy Meshing Algorithm");
+        var prop2 = serializedObject.FindProperty("useGreedyMeshingAlgorithm");
+        EditorGUILayout.PropertyField(prop2, useGreedyMeshing);
 
         //// MATERIAL
 
