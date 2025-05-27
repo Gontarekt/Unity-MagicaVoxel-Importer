@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Rendering;
 using UnityEngine;
@@ -14,6 +15,12 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
 {
     public Dictionary<Vector3Int, Voxel> voxels;
     public SerializableVoxels serializableVoxels;
+    public int sizeX, sizeY, sizeZ;
+
+    //// DEBUG
+    float debugTime = 0.0f;
+    bool meshRecalculated = false;
+    //// DEBUG
 
     [Serializable]
     public struct SerializableVoxels
@@ -89,7 +96,33 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
         }
         else { Debug.Log("No Voxels on VoxelHandler script!"); } 
         Debug.Log("FramesPerSecond: " + 1.0f / Time.deltaTime);
-        //// DEBUG
+
+        debugTime += Time.deltaTime;
+        if (debugTime > 10.0f && meshRecalculated == false)
+        {
+            /// Test removing voxels
+            int minX = voxels.Keys.Min(pos => pos.x);
+            int maxX = voxels.Keys.Max(pos => pos.x);
+            int midX = minX + (maxX - minX + 1) / 2;
+
+            var keysToRemove = voxels.Keys
+                .Where(pos => pos.x < midX)
+                .ToList();
+
+            foreach (var key in keysToRemove)
+            {
+                voxels.Remove(key);
+            }
+            /// 
+
+            var meshFilter = gameObject.GetComponent<MeshFilter>();
+            meshFilter.mesh = VoxelHelper.CalculateMesh(voxels);
+
+            meshRecalculated = true;
+
+            Debug.Log("Mesh Recalculating!");
+        }
+        //// DEBUG       
     }
 
     void OnDrawGizmos()

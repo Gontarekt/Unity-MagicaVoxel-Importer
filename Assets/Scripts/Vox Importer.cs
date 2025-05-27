@@ -27,8 +27,8 @@ using System.Collections.Generic;
 [ScriptedImporter(1, "vox")] // Looks for vox file-type
 public class VoxImporter : ScriptedImporter
 {
-    [SerializeField] private bool addVoxelDataScript = false; // Store the voxels as a component on asset
-    [SerializeField] private float[] emissionPower   = new float[256]; // Emission power 0 to 1 for each colour index.
+    [SerializeField] private bool addVoxelDataScript  = false; // Store the voxels as a component on asset
+    [SerializeField] private float[] emissionPower    = new float[256]; // Emission power 0 to 1 for each colour index.
     [SerializeField] private Vector2[] metallicLevels = new Vector2[256]; // Metalic Power 0 to 1 and Smoothness Value -0.5f to 0.5f (This is because default smoothness is 0.5. I can keep the initialised inspector values this way).
 
     public override void OnImportAsset(AssetImportContext ctx)
@@ -200,10 +200,7 @@ public class VoxImporter : ScriptedImporter
         {
             Debug.Log("Voxel Mesh not Null!"); //// DEBUG
             Debug.Log("VoxelMesh Vertices: " + voxelMesh.vertices.Length + " Indices: " + voxelMesh.triangles.Length); //// DEBUG
-
-            voxelMesh.RecalculateBounds();
-            voxelMesh.RecalculateNormals();
-
+          
             var meshFilter = gameObject.AddComponent<MeshFilter>();
             meshFilter.mesh = voxelMesh;
             var meshRenderer = gameObject.AddComponent<MeshRenderer>();
@@ -237,8 +234,11 @@ public class VoxImporter : ScriptedImporter
 
         if (addVoxelDataScript)
         {
-            var voxelData = gameObject.AddComponent<VoxelHandler>();
-            voxelData.voxels = voxels;      
+            var voxelData    = gameObject.AddComponent<VoxelHandler>();
+            voxelData.voxels = voxels;
+            voxelData.sizeX  = sizeX;
+            voxelData.sizeY  = sizeY;
+            voxelData.sizeZ  = sizeZ;
         }
 
         ctx.AddObjectToAsset("VoxelObject", gameObject);

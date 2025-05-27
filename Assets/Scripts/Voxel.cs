@@ -2,6 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEditor.AI;
 using System;
+using UnityEngine.UIElements;
+using System.Diagnostics;
 
 
 
@@ -13,6 +15,11 @@ using System;
  * 
  * Index Buffer Limit:
  * https://docs.unity3d.com/6000.1/Documentation/ScriptReference/Mesh-indexFormat.html
+ */
+
+/* TIMING
+ Dictionary & No Chunks
+ * 34724 Mesh | 45 ms | Note: o(n) time complexity, removing half the voxels lowered the average time to 20ms.
  */
 
 
@@ -39,25 +46,20 @@ public class VoxelHelper
 
     // Uses Greedy Meshing to merge adjacent faces. Additionally doesn't create vertices for internal/hidden voxels.
     // By storing position via the dictionary, I can now quickly access / check for adjacent voxels.
-
-    /*
-     OPTIMIZATION OPPORTUNITIES:
-     * Can combine checks for adjacent voxels with the vertex creation, when I check for an adjacent voxel and it exists, it will recursivelly handle face creation.
-     */
     public static Mesh CalculateMesh(Dictionary<Vector3Int, Voxel> voxels)
     {
         if (voxels == null) return null;
-    
+
+        Stopwatch stopwatch = new Stopwatch();
+        stopwatch.Start();
+
         //// CREATE MESH
 
         var mesh                  = new Mesh { name = "VoxelMesh" };
         List<Vector3> newVertices = new List<Vector3>();
         List<Vector2> newUV       = new List<Vector2>();
         List<int> newTriangles    = new List<int>();
-
-        //HashSet<Vector3Int> processedVoxels; // To prevent reprocessing of a voxel, add them to this list as they are calculated
-        //bool[,,] processedFaces = new bool[numFaces, width, height]; 
-
+       
         int voxelNum = 0;
         foreach ( var (position,voxel) in voxels)
         {
@@ -169,6 +171,12 @@ public class VoxelHelper
         mesh.uv = newUV.ToArray();
         mesh.triangles = newTriangles.ToArray();
 
+        mesh.RecalculateBounds();
+        mesh.RecalculateNormals();
+
+        stopwatch.Stop();
+        UnityEngine.Debug.Log("Time to generate mesh: " + stopwatch.ElapsedMilliseconds + " ms");
+
         return mesh;
     }
 
@@ -181,5 +189,59 @@ public class VoxelHelper
         newUV.Add(new Vector2(colourPosition, colourPosition));
         newUV.Add(new Vector2(colourPosition, colourPosition - colourOffset));
         newUV.Add(new Vector2(colourPosition - colourOffset, colourPosition - colourOffset));
+    }
+
+    //// WIP
+    public static Mesh CalculateGreedyMesh(Dictionary<Vector3Int, Voxel> voxels)
+    {
+        /// TEMP
+        int sizeX = 0;
+        int sizeY = 0;
+        int sizeZ = 0;
+        /// TEMP
+
+        if (voxels == null) return null;
+
+        Stopwatch stopwatch = new Stopwatch();
+        stopwatch.Start();
+
+        //// CREATE MESH
+
+        var mesh = new Mesh { name = "VoxelMesh" };
+        List<Vector3> newVertices = new List<Vector3>();
+        List<Vector2> newUV = new List<Vector2>();
+        List<int> newTriangles = new List<int>();
+
+        //HashSet<Vector3Int> processedVoxels; // To prevent reprocessing of a voxel, add them to this list as they are calculated
+
+        for (int x = 0; x < sizeX; x++)
+        {
+            for (int y = 0; y < sizeY; y++)
+            {
+                for (int z = 0; z < sizeZ; z++)
+                { 
+                
+                }
+            }
+        }
+
+        if (newVertices.Count >= 65535)
+        {
+            // Allows up to 4 billion vertices, but may cause issues.
+            // May be better to split up the mesh instead
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        }
+
+        mesh.vertices = newVertices.ToArray();
+        mesh.uv = newUV.ToArray();
+        mesh.triangles = newTriangles.ToArray();
+
+        mesh.RecalculateBounds();
+        mesh.RecalculateNormals();
+
+        stopwatch.Stop();
+        UnityEngine.Debug.Log("Time to generate mesh: " + stopwatch.ElapsedMilliseconds + " ms");
+
+        return mesh;
     }
 }
