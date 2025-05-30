@@ -215,131 +215,131 @@ public class VoxelHelper
         {
             // Back // -Z
             Vector3Int faceDirection = new Vector3Int(0, 0, -1);
-            //greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, faceDirection);
-            if (!processedVoxels.Contains((position, faceDirection)))
-            {
-                processedVoxels.Add((position, faceDirection));
-                Vector3Int corner1 = position; // +X, -Y
-                Vector3Int corner2 = position; // +X, +Y
-                Vector3Int corner3 = position; // -X, -Y
-                Vector3Int corner4 = position; // -X, +Y
+            greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, faceDirection);
+            //if (!processedVoxels.Contains((position, faceDirection)))
+            //{
+            //    processedVoxels.Add((position, faceDirection));
+            //    Vector3Int corner1 = position; // +X, -Y
+            //    Vector3Int corner2 = position; // +X, +Y
+            //    Vector3Int corner3 = position; // -X, -Y
+            //    Vector3Int corner4 = position; // -X, +Y
 
-                // Check if voxel face is concealed
-                if (!voxels.ContainsKey(position + faceDirection))
-                {
-                    ///// Check Adjacent Voxels              
-                    //// X                   
-                    /// Corner 1 & 2 // +X
-                    Vector3Int scanDirection = new Vector3Int(1, 0, 0);
-                    corner1 += scanDirection;
-                    // Check scannedVoxel exists // Check voxel is of same texture // Check voxel isn't concealed
-                    while (voxels.ContainsKey(corner1) && (voxels[corner1].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner1 + faceDirection) && !processedVoxels.Contains((corner1, faceDirection)))
-                    {
-                        processedVoxels.Add((corner1, faceDirection));
-                        corner1 += scanDirection;
-                    }
-                    corner1 -= scanDirection;
-                    corner2 = corner1;
+            //    // Check if voxel face is concealed
+            //    if (!voxels.ContainsKey(position + faceDirection))
+            //    {
+            //        ///// Check Adjacent Voxels              
+            //        //// X                   
+            //        /// Corner 1 & 2 // +X
+            //        Vector3Int scanDirection = new Vector3Int(1, 0, 0);
+            //        corner1 += scanDirection;
+            //        // Check scannedVoxel exists // Check voxel is of same texture // Check voxel isn't concealed
+            //        while (voxels.ContainsKey(corner1) && (voxels[corner1].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner1 + faceDirection) && !processedVoxels.Contains((corner1, faceDirection)))
+            //        {
+            //            processedVoxels.Add((corner1, faceDirection));
+            //            corner1 += scanDirection;
+            //        }
+            //        corner1 -= scanDirection;
+            //        corner2 = corner1;
 
-                    /// Corner 3 & 4 // -X
-                    scanDirection = new Vector3Int(-1, 0, 0);
-                    corner3 += scanDirection;
-                    while (voxels.ContainsKey(corner3) && (voxels[corner3].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner3 + faceDirection) && !processedVoxels.Contains((corner3, faceDirection)))
-                    {
-                        processedVoxels.Add((corner3, faceDirection));
-                        corner3 += scanDirection;
-                    }
-                    corner3 -= scanDirection;
-                    corner4 = corner3;
+            //        /// Corner 3 & 4 // -X
+            //        scanDirection = new Vector3Int(-1, 0, 0);
+            //        corner3 += scanDirection;
+            //        while (voxels.ContainsKey(corner3) && (voxels[corner3].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner3 + faceDirection) && !processedVoxels.Contains((corner3, faceDirection)))
+            //        {
+            //            processedVoxels.Add((corner3, faceDirection));
+            //            corner3 += scanDirection;
+            //        }
+            //        corner3 -= scanDirection;
+            //        corner4 = corner3;
 
-                    //// Y                    
-                    /// Corner 2 & 4 // +Y
-                    scanDirection = new Vector3Int(0, 1, 0);
-                    int startVoxelX = corner2.x < corner4.x ? corner2.x : corner4.x;
-                    int width = Math.Abs(corner4.x - corner2.x) + 1;
-                    Vector3Int scannedVoxel = new Vector3Int(startVoxelX, corner2.y + 1, corner2.z);
-                    bool canExpand = true;
-                    while (canExpand)
-                    {
-                        scannedVoxel.x = startVoxelX;
-                        for (int i = 0; i < width; i++)
-                        {
-                            if (voxels.ContainsKey(scannedVoxel) && (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(scannedVoxel + faceDirection) && !processedVoxels.Contains((scannedVoxel, faceDirection)))
-                            {
-                                scannedVoxel.x++;
-                            }
-                            else
-                            {
-                                canExpand = false;
-                                break;
-                            }
-                        }
-                        if (canExpand)
-                        {
-                            scannedVoxel.x = startVoxelX;
-                            for (int i = 0; i < width; i++)
-                            {
-                                processedVoxels.Add((scannedVoxel, faceDirection));
+            ////// Y                    
+            ///// Corner 2 & 4 // +Y
+            //scanDirection = new Vector3Int(0, 1, 0);
+            //int startVoxelX = corner2.x < corner4.x ? corner2.x : corner4.x;
+            //int width = Math.Abs(corner4.x - corner2.x) + 1;
+            //Vector3Int scannedVoxel = new Vector3Int(startVoxelX, corner2.y + 1, corner2.z);
+            //bool canExpand = true;
+            //while (canExpand)
+            //{
+            //    scannedVoxel.x = startVoxelX;
+            //    for (int i = 0; i < width; i++)
+            //    {
+            //        if (voxels.ContainsKey(scannedVoxel) && (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(scannedVoxel + faceDirection) && !processedVoxels.Contains((scannedVoxel, faceDirection)))
+            //        {
+            //            scannedVoxel.x++;
+            //        }
+            //        else
+            //        {
+            //            canExpand = false;
+            //            break;
+            //        }
+            //    }
+            //    if (canExpand)
+            //    {
+            //        scannedVoxel.x = startVoxelX;
+            //        for (int i = 0; i < width; i++)
+            //        {
+            //            processedVoxels.Add((scannedVoxel, faceDirection));
 
-                                scannedVoxel.x++;
-                            }
-                            corner2.y = scannedVoxel.y;
-                            corner4.y = scannedVoxel.y;
+            //            scannedVoxel.x++;
+            //        }
+            //        corner2.y = scannedVoxel.y;
+            //        corner4.y = scannedVoxel.y;
 
-                            scannedVoxel += scanDirection;
-                        }
-                    }
+            //        scannedVoxel += scanDirection;
+            //    }
+            //}
 
-                    /// Corner 1 & 3 // -Y
-                    scanDirection = new Vector3Int(0, -1, 0);
-                    startVoxelX = corner1.x < corner3.x ? corner1.x : corner3.x;
-                    width = Math.Abs(corner3.x - corner1.x) + 1;
-                    scannedVoxel = new Vector3Int(startVoxelX, corner1.y - 1, corner1.z);
-                    canExpand = true;
-                    while (canExpand)
-                    {
-                        scannedVoxel.x = startVoxelX;
-                        for (int i = 0; i < width; i++)
-                        {
-                            if (voxels.ContainsKey(scannedVoxel) && (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(scannedVoxel + faceDirection) && !processedVoxels.Contains((scannedVoxel, faceDirection)))
-                            {
-                                scannedVoxel.x++;
-                            }
-                            else
-                            {
-                                canExpand = false;
-                                break;
-                            }
-                        }
-                        if (canExpand)
-                        {
-                            scannedVoxel.x = startVoxelX;
-                            for (int i = 0; i < width; i++)
-                            {
-                                processedVoxels.Add((scannedVoxel, faceDirection));
+            ///// Corner 1 & 3 // -Y
+            //scanDirection = new Vector3Int(0, -1, 0);
+            //startVoxelX = corner1.x < corner3.x ? corner1.x : corner3.x;
+            //width = Math.Abs(corner3.x - corner1.x) + 1;
+            //scannedVoxel = new Vector3Int(startVoxelX, corner1.y - 1, corner1.z);
+            //canExpand = true;
+            //while (canExpand)
+            //{
+            //    scannedVoxel.x = startVoxelX;
+            //    for (int i = 0; i < width; i++)
+            //    {
+            //        if (voxels.ContainsKey(scannedVoxel) && (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(scannedVoxel + faceDirection) && !processedVoxels.Contains((scannedVoxel, faceDirection)))
+            //        {
+            //            scannedVoxel.x++;
+            //        }
+            //        else
+            //        {
+            //            canExpand = false;
+            //            break;
+            //        }
+            //    }
+            //    if (canExpand)
+            //    {
+            //        scannedVoxel.x = startVoxelX;
+            //        for (int i = 0; i < width; i++)
+            //        {
+            //            processedVoxels.Add((scannedVoxel, faceDirection));
 
-                                scannedVoxel.x++;
-                            }
-                            corner1.y = scannedVoxel.y;
-                            corner3.y = scannedVoxel.y;
+            //            scannedVoxel.x++;
+            //        }
+            //        corner1.y = scannedVoxel.y;
+            //        corner3.y = scannedVoxel.y;
 
-                            scannedVoxel += scanDirection;
-                        }
-                    }
+            //        scannedVoxel += scanDirection;
+            //    }
+            //}
 
-                    /// Draw Face
-                    o = newVertices.Count;
-                    newVertices.Add(new Vector3(corner1.x + 0.5f, corner1.y - 0.5f, corner1.z - 0.5f));
-                    newVertices.Add(new Vector3(corner3.x - 0.5f, corner3.y - 0.5f, corner3.z - 0.5f));
-                    newVertices.Add(new Vector3(corner4.x - 0.5f, corner4.y + 0.5f, corner4.z - 0.5f));
-                    newVertices.Add(new Vector3(corner2.x + 0.5f, corner2.y + 0.5f, corner2.z - 0.5f));
+            //        /// Draw Face
+            //        o = newVertices.Count;
+            //        newVertices.Add(new Vector3(corner1.x + 0.5f, corner1.y - 0.5f, corner1.z - 0.5f));
+            //        newVertices.Add(new Vector3(corner3.x - 0.5f, corner3.y - 0.5f, corner3.z - 0.5f));
+            //        newVertices.Add(new Vector3(corner4.x - 0.5f, corner4.y + 0.5f, corner4.z - 0.5f));
+            //        newVertices.Add(new Vector3(corner2.x + 0.5f, corner2.y + 0.5f, corner2.z - 0.5f));
 
-                    generateVoxelFaceUVs(newUV, voxel.colourIndex);
+            //        generateVoxelFaceUVs(newUV, voxel.colourIndex);
 
-                    int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                    newTriangles.AddRange(faceIndices);
-                }
-            }
+            //        int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
+            //        newTriangles.AddRange(faceIndices);
+            //    }
+            //}
 
             // Front // +Z
             faceDirection = new Vector3Int(0, 0, 1);
@@ -1005,7 +1005,8 @@ public class VoxelHelper
     //// WIP
     static private void greedyMeshDirection(List<Vector3> newVertices, List<Vector2> newUV, List<int> newTriangles, Dictionary<Vector3Int, Voxel> voxels, HashSet<(Vector3Int position, Vector3Int direction)> processedVoxels, Vector3Int position, Voxel voxel, Vector3Int faceDirection)
     {
-        if (!processedVoxels.Contains((position, faceDirection)))
+        // Check if Voxel is already part of a calculated face & if voxel face is concealed
+        if (!processedVoxels.Contains((position, faceDirection)) && !voxels.ContainsKey(position + faceDirection))
         {
             // Get the perpendicular directions
             Vector3Int direction1 = new Vector3Int(0,0,0);
@@ -1021,127 +1022,132 @@ public class VoxelHelper
             Vector3Int corner3 = position; // -X, -Y
             Vector3Int corner4 = position; // -X, +Y
 
-            // Check if voxel face is concealed
-            if (!voxels.ContainsKey(position + faceDirection))
+            ///// Check Adjacent Voxels              
+            //// X                   
+            /// Corner 1 & 2 // +X
+            Vector3Int scanDirection = direction1;
+            corner1 += scanDirection;
+            // Check scannedVoxel exists // Check voxel is of same texture // Check voxel isn't concealed
+            while (voxels.ContainsKey(corner1) && (voxels[corner1].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner1 + faceDirection) && !processedVoxels.Contains((corner1, faceDirection)))
             {
-                ///// Check Adjacent Voxels              
-                //// X                   
-                /// Corner 1 & 2 // +X
-                Vector3Int scanDirection = direction1;
+                processedVoxels.Add((corner1, faceDirection));
                 corner1 += scanDirection;
-                // Check scannedVoxel exists // Check voxel is of same texture // Check voxel isn't concealed
-                while (voxels.ContainsKey(corner1) && (voxels[corner1].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner1 + faceDirection) && !processedVoxels.Contains((corner1, faceDirection)))
-                {
-                    processedVoxels.Add((corner1, faceDirection));
-                    corner1 += scanDirection;
-                }
-                corner1 -= scanDirection;
-                corner2 = corner1;
+            }
+            corner1 -= scanDirection;
+            corner2 = corner1;
 
-                /// Corner 3 & 4 // -X
-                scanDirection = direction1 * (-1);
+            /// Corner 3 & 4 // -X
+            scanDirection = direction1 * (-1);
+            corner3 += scanDirection;
+            while (voxels.ContainsKey(corner3) && (voxels[corner3].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner3 + faceDirection) && !processedVoxels.Contains((corner3, faceDirection)))
+            {
+                processedVoxels.Add((corner3, faceDirection));
                 corner3 += scanDirection;
-                while (voxels.ContainsKey(corner3) && (voxels[corner3].colourIndex == voxel.colourIndex) && !voxels.ContainsKey(corner3 + faceDirection) && !processedVoxels.Contains((corner3, faceDirection)))
+            }
+            corner3 -= scanDirection;
+            corner4 = corner3;
+
+            //// Y                    
+            /// Corner 2 & 4 // +Y
+            scanDirection           = direction2;
+            Vector3Int scannedVoxel = new Vector3Int();
+            bool canExpand          = true;
+            while (canExpand)
+            {
+                scannedVoxel = corner2 + scanDirection;
+                while (true)
                 {
-                    processedVoxels.Add((corner3, faceDirection));
+                    if (voxels.ContainsKey(scannedVoxel) && 
+                        (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && 
+                        !voxels.ContainsKey(scannedVoxel + faceDirection) && 
+                        !processedVoxels.Contains((scannedVoxel, faceDirection)))
+                    {
+                        if (scannedVoxel == corner4 + scanDirection)
+                        {
+                            break;
+                        }
+                        scannedVoxel += direction1 * (-1);
+                    }
+                    else
+                    {
+                        canExpand = false;
+                        break;
+                    }
+                }
+
+                if (canExpand)
+                {
+                    scannedVoxel = corner2 + scanDirection;
+                    while (true)
+                    {
+                        processedVoxels.Add((scannedVoxel, faceDirection));
+
+                        if(scannedVoxel == corner4 + scanDirection)
+                        {
+                            break;
+                        }
+                        scannedVoxel += direction1 * (-1);
+                    }
+                    corner2 += scanDirection;
+                    corner4 += scanDirection;
+                }
+            }
+
+            /// Corner 1 & 3 // -Y
+            scanDirection = direction2 * (-1);
+            canExpand     = true;
+            while (canExpand)
+            {                  
+                scannedVoxel = corner1 + scanDirection;
+                while (true)
+                {
+                    if (voxels.ContainsKey(scannedVoxel) && 
+                        (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && 
+                        !voxels.ContainsKey(scannedVoxel + faceDirection) && 
+                        !processedVoxels.Contains((scannedVoxel, faceDirection)))
+                    {
+                        if (scannedVoxel == corner3 + scanDirection)
+                        {
+                            break;
+                        }
+                        scannedVoxel += direction1 * (-1);
+                    }
+                    else
+                    {
+                        canExpand = false;
+                        break;
+                    }                       
+                }
+                if (canExpand)
+                {
+                    scannedVoxel = corner1 + scanDirection;
+                    while (true)
+                    {
+                        processedVoxels.Add((scannedVoxel, faceDirection));
+
+                        if(scannedVoxel == corner3 + scanDirection)
+                        {
+                            break;
+                        }
+                        scannedVoxel += direction1 * (-1);
+                    }
+                    corner1 += scanDirection;
                     corner3 += scanDirection;
                 }
-                corner3 -= scanDirection;
-                corner4 = corner3;
-
-                //// Y                    
-                /// Corner 2 & 4 // +Y
-                scanDirection           = direction2;
-                Vector3Int scannedVoxel = corner2 + scanDirection;
-                bool canExpand          = true;
-                int loops               = 1;
-                while (canExpand)
-                {
-                    scannedVoxel = corner2 + (scanDirection * loops);
-                    while (scannedVoxel != ((corner4 + (scanDirection * loops)) + (direction1 * (-1))))
-                    {
-                        if (voxels.ContainsKey(scannedVoxel) && 
-                            (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && 
-                            !voxels.ContainsKey(scannedVoxel + faceDirection) && 
-                            !processedVoxels.Contains((scannedVoxel, faceDirection)))
-                        {
-                            scannedVoxel += direction1 * (-1);
-                        }
-                        else
-                        {
-                            canExpand = false;
-                            break;
-                        }
-                    }
-
-                    if (canExpand)
-                    {
-                        scannedVoxel = corner2 + (scanDirection * loops);
-                        while (scannedVoxel != ((corner4 + (scanDirection * loops)) + (direction1 * (-1))))
-                        {
-                            processedVoxels.Add((scannedVoxel, faceDirection));
-
-                            scannedVoxel += direction1 * (-1);
-                        }
-                        corner2 += scanDirection * loops;
-                        corner4 += scanDirection * loops;
-                    }
-
-                    loops++;
-                }
-
-                /// Corner 1 & 3 // -Y
-                scanDirection = direction2 * (-1);
-                scannedVoxel  = corner1 + scanDirection;
-                canExpand     = true;
-                loops         = 1;
-                while (canExpand)
-                {                  
-                    scannedVoxel = corner1 + (scanDirection * loops);
-                    while (scannedVoxel != ((corner3 + (scanDirection * loops)) + (direction1 * (-1))))
-                    {
-                        if (voxels.ContainsKey(scannedVoxel) && 
-                            (voxels[scannedVoxel].colourIndex == voxel.colourIndex) && 
-                            !voxels.ContainsKey(scannedVoxel + faceDirection) && 
-                            !processedVoxels.Contains((scannedVoxel, faceDirection)))
-                        {
-                            scannedVoxel += direction1 * (-1);
-                        }
-                        else
-                        {
-                            canExpand = false;
-                            break;
-                        }
-                    }
-                    if (canExpand)
-                    {
-                        scannedVoxel = corner1 + (scanDirection * loops);
-                        while (scannedVoxel != ((corner3 + (scanDirection * loops)) + (direction1 * (-1))))
-                        {
-                            processedVoxels.Add((scannedVoxel, faceDirection));
-
-                            scannedVoxel += direction1 * (-1);
-                        }
-                        corner1 += scanDirection * loops;
-                        corner3 += scanDirection * loops;
-                    }
-
-                    loops++;
-                }
-
-                /// Draw Face
-
-                int o = newVertices.Count;
-                newVertices.Add(new Vector3(corner1.x + 0.5f, corner1.y - 0.5f, corner1.z - 0.5f));
-                newVertices.Add(new Vector3(corner3.x - 0.5f, corner3.y - 0.5f, corner3.z - 0.5f));
-                newVertices.Add(new Vector3(corner4.x - 0.5f, corner4.y + 0.5f, corner4.z - 0.5f));
-                newVertices.Add(new Vector3(corner2.x + 0.5f, corner2.y + 0.5f, corner2.z - 0.5f));
-
-                generateVoxelFaceUVs(newUV, voxel.colourIndex);
-
-                int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                newTriangles.AddRange(faceIndices);
             }
+
+            /// Draw Face
+
+            int o = newVertices.Count;
+            newVertices.Add(new Vector3(corner1.x + 0.5f, corner1.y - 0.5f, corner1.z - 0.5f));
+            newVertices.Add(new Vector3(corner3.x - 0.5f, corner3.y - 0.5f, corner3.z - 0.5f));
+            newVertices.Add(new Vector3(corner4.x - 0.5f, corner4.y + 0.5f, corner4.z - 0.5f));
+            newVertices.Add(new Vector3(corner2.x + 0.5f, corner2.y + 0.5f, corner2.z - 0.5f));
+
+            generateVoxelFaceUVs(newUV, voxel.colourIndex);
+
+            int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
+            newTriangles.AddRange(faceIndices);
         }
     }
 }
