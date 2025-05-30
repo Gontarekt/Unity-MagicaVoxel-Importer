@@ -195,12 +195,11 @@ public class VoxImporter : ScriptedImporter
 
         /// MESH
 
-        Mesh voxelMesh = useGreedyMeshingAlgorithm ? VoxelHelper.CalculateGreedyMesh(voxels) : VoxelHelper.CalculateMesh(voxels);
+        Mesh voxelMesh = useGreedyMeshingAlgorithm ? VoxelHelper.CalculateGreedyVoxelMesh(voxels) : VoxelHelper.CalculateSimpleVoxelMesh(voxels);
         ctx.AddObjectToAsset("Mesh", voxelMesh);
 
         if (voxelMesh != null)
         {
-            Debug.Log("Voxel Mesh not Null!"); //// DEBUG
             Debug.Log("VoxelMesh Vertices: " + voxelMesh.vertices.Length + " Indices: " + voxelMesh.triangles.Length); //// DEBUG
           
             var meshFilter = gameObject.AddComponent<MeshFilter>();

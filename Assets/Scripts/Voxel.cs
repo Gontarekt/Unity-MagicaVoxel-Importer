@@ -20,7 +20,8 @@ using System.Diagnostics;
 /* TIMING
  Dictionary & No Chunks
  * 34724 Mesh | 45 ms | Culling-Meshing | Note: o(n) time complexity, removing half the voxels lowered the average time to 20ms.
- * 34724 Mesh | 130 ms | Greedy-Meshing |
+ * 34724 Mesh | 130 ms | Greedy-Meshing | Hard-Coded each face, all in one function.
+ * 34724 Mesh | 61 ms | Greedy-Meshing | Encapsulated Greedy-Meshing logic for a face/direction into a function, face definitions & vertex offsets stored in static Read-only.
  */
 
 
@@ -115,9 +116,9 @@ public class VoxelHelper
         }
      };
 
-    // Uses Greedy Meshing to merge adjacent faces. Additionally doesn't create vertices for internal/hidden voxels.
-    // By storing position via the dictionary, I can now quickly access / check for adjacent voxels.
-    public static Mesh CalculateMesh(Dictionary<Vector3Int, Voxel> voxels)
+    // Doesn't create vertices for internal/hidden voxels.
+    // By storing position via the dictionary, I can quickly access / check for adjacent voxels.
+    public static Mesh CalculateSimpleVoxelMesh(Dictionary<Vector3Int, Voxel> voxels)
     {
         if (voxels == null) return null;
 
@@ -134,98 +135,37 @@ public class VoxelHelper
         int voxelNum = 0;
         foreach ( var (position,voxel) in voxels)
         {
-            var x = position.x;
-            var y = position.y;
-            var z = position.z;
-
             /// VERTICES, UVs & INDICES
             // Only draw a face if there isn't a voxel on that side.
-
-            int o = newVertices.Count; // Offset between voxels
-
             // Back
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y, position.z - 1)))
             {
-                newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
-
-                generateVoxelFaceUVs(newUV, voxel.colourIndex);
-
-                int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                newTriangles.AddRange(faceIndices);
-                o += 4;
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Back);
             }
             // Front
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y, position.z + 1)))
             {
-                newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
-
-                generateVoxelFaceUVs(newUV, voxel.colourIndex);
-
-                int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                newTriangles.AddRange(faceIndices);
-                o += 4;
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Front);
             }
             // Right
             if (!voxels.ContainsKey(new Vector3Int(position.x + 1, position.y, position.z)))
             {
-                newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
-
-                generateVoxelFaceUVs(newUV, voxel.colourIndex);
-
-                int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                newTriangles.AddRange(faceIndices);
-                o += 4;
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Right);
             }
             // Left
             if (!voxels.ContainsKey(new Vector3Int(position.x - 1, position.y, position.z)))
             {
-                newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
-
-                generateVoxelFaceUVs(newUV, voxel.colourIndex);
-
-                int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                newTriangles.AddRange(faceIndices);
-                o += 4;
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Left);
             }
             // Bottom
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y - 1, position.z)))
             {
-                newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y - 0.5f, z + 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y - 0.5f, z + 0.5f));
-
-                generateVoxelFaceUVs(newUV, voxel.colourIndex);
-
-                int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                newTriangles.AddRange(faceIndices);
-                o += 4;
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Bottom);
             }
             // Top
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y + 1, position.z)))
             {
-                newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z - 0.5f));
-                newVertices.Add(new Vector3(x - 0.5f, y + 0.5f, z + 0.5f));
-                newVertices.Add(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
-
-                generateVoxelFaceUVs(newUV, voxel.colourIndex);
-
-                int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
-                newTriangles.AddRange(faceIndices);
-                o += 4;
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Top);
             }
 
             voxelNum++;
@@ -238,8 +178,8 @@ public class VoxelHelper
             mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         }
 
-        mesh.vertices = newVertices.ToArray();
-        mesh.uv = newUV.ToArray();
+        mesh.vertices  = newVertices.ToArray();
+        mesh.uv        = newUV.ToArray();
         mesh.triangles = newTriangles.ToArray();
 
         mesh.RecalculateBounds();
@@ -249,6 +189,21 @@ public class VoxelHelper
         UnityEngine.Debug.Log("Time to generate mesh: " + stopwatch.ElapsedMilliseconds + " ms");
 
         return mesh;
+    }
+
+    private static void generateVoxelFaceVertices(List<Vector3> newVertices, List<Vector2> newUV, List<int> newTriangles, Vector3Int position, Voxel voxel, VoxelFaces voxelFace)
+    {
+        int o = newVertices.Count; // Offset between indices for each face
+
+        newVertices.Add(position + FaceVertexOffsets[(int)voxelFace][0]);
+        newVertices.Add(position + FaceVertexOffsets[(int)voxelFace][1]);
+        newVertices.Add(position + FaceVertexOffsets[(int)voxelFace][2]);
+        newVertices.Add(position + FaceVertexOffsets[(int)voxelFace][3]);
+
+        generateVoxelFaceUVs(newUV, voxel.colourIndex);
+      
+        int[] faceIndices = new int[6] { 0 + o, 1 + o, 2 + o, 2 + o, 3 + o, 0 + o };
+        newTriangles.AddRange(faceIndices);
     }
 
     private static void generateVoxelFaceUVs(List<Vector2> newUV, byte colourIndex)
@@ -262,7 +217,8 @@ public class VoxelHelper
         newUV.Add(new Vector2(colourPosition - colourOffset, colourPosition - colourOffset));
     }
 
-    public static Mesh CalculateGreedyMesh(Dictionary<Vector3Int, Voxel> voxels)
+    // Uses Greedy Meshing Algorithm to calculate faces, merging adjacent faces to optimize vertex and triangle count.
+    public static Mesh CalculateGreedyVoxelMesh(Dictionary<Vector3Int, Voxel> voxels)
     {
         if (voxels == null) return null;
 
@@ -280,12 +236,12 @@ public class VoxelHelper
 
         foreach (var (position, voxel) in voxels)
         {
-            greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Back);
-            greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Front);
-            greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Right);
-            greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Left);
-            greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Bottom);
-            greedyMeshDirection(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Top);
+            calculateGreedyMeshFace(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Back);
+            calculateGreedyMeshFace(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Front);
+            calculateGreedyMeshFace(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Right);
+            calculateGreedyMeshFace(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Left);
+            calculateGreedyMeshFace(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Bottom);
+            calculateGreedyMeshFace(newVertices, newUV, newTriangles, voxels, processedVoxels, position, voxel, VoxelFaces.Top);
         }
 
         if (newVertices.Count >= 65535)
@@ -308,7 +264,7 @@ public class VoxelHelper
         return mesh;
     }
 
-    static private void greedyMeshDirection(List<Vector3> newVertices, List<Vector2> newUV, List<int> newTriangles, Dictionary<Vector3Int, Voxel> voxels, HashSet<(Vector3Int position, Vector3Int direction)> processedVoxels, Vector3Int position, Voxel voxel, VoxelFaces voxelFace)
+    static private void calculateGreedyMeshFace(List<Vector3> newVertices, List<Vector2> newUV, List<int> newTriangles, Dictionary<Vector3Int, Voxel> voxels, HashSet<(Vector3Int position, Vector3Int direction)> processedVoxels, Vector3Int position, Voxel voxel, VoxelFaces voxelFace)
     {
         Vector3Int faceDirection = FaceDirections[((int)voxelFace)];
         // Check if Voxel is already part of a calculated face & if voxel face is concealed
@@ -331,7 +287,7 @@ public class VoxelHelper
             Vector3Int corner4 = position; // -U, +V
 
             ///// Check Adjacent Voxels              
-            //// X                   
+            //// U // SubDirection 1                   
             /// Corner 1 & 2 // +U
             Vector3Int scanDirection = direction1;
             corner1 += scanDirection;
@@ -355,7 +311,7 @@ public class VoxelHelper
             corner3 -= scanDirection;
             corner4 = corner3;
 
-            //// Y                    
+            //// V // SubDirection 2            
             /// Corner 2 & 4 // +V
             scanDirection           = direction2;
             Vector3Int scannedVoxel = new Vector3Int();
