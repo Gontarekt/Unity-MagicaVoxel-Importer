@@ -333,9 +333,9 @@ public class VoxelHelper
 
             int o = newVertices.Count;
             newVertices.Add(corner1 + FaceVertexOffsets[(int)voxelFace][0]);
-            newVertices.Add(corner3 + FaceVertexOffsets[(int)voxelFace][1]);
-            newVertices.Add(corner4 + FaceVertexOffsets[(int)voxelFace][2]);
-            newVertices.Add(corner2 + FaceVertexOffsets[(int)voxelFace][3]);
+            newVertices.Add(corner2 + FaceVertexOffsets[(int)voxelFace][1]);
+            newVertices.Add(corner3 + FaceVertexOffsets[(int)voxelFace][2]);
+            newVertices.Add(corner4 + FaceVertexOffsets[(int)voxelFace][3]);
 
             generateVoxelFaceUVs(newUV, voxel.colourIndex);
 
