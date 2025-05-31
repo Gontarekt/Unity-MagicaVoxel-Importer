@@ -10,6 +10,7 @@ ScriptedImporter:
   script: {fileID: 11500000, guid: 3931528e8673b1841a5779b186cf28d6, type: 3}
   addVoxelDataScript: 1
   useGreedyMeshingAlgorithm: 1
+  use1DArrays: 1
   emissionPower:
   - 0
   - 0

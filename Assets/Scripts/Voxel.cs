@@ -4,6 +4,7 @@ using System;
 using UnityEngine.UIElements;
 using System.Diagnostics;
 using static UnityEngine.UI.GridLayoutGroup;
+using static UnityEditor.PlayerSettings;
 
 
 
@@ -22,6 +23,8 @@ using static UnityEngine.UI.GridLayoutGroup;
  * 34724 Mesh | 45 ms | Culling-Meshing | Note: o(n) time complexity, removing half the voxels lowered the average time to 20ms.
  * 34724 Mesh | 130 ms | Greedy-Meshing | Hard-Coded each face, all in one function.
  * 34724 Mesh | 61 ms | Greedy-Meshing | Encapsulated Greedy-Meshing logic for a face/direction into a function, face definitions & vertex offsets stored in static Read-only.
+ 1D Array & No Chunks
+* 34724 Mesh | 15 ms | Culling-Meshing |
  */
 
 
@@ -31,7 +34,6 @@ using static UnityEngine.UI.GridLayoutGroup;
 public struct Voxel
 {
     /// CORE
-    //public int x, y, z;
     public byte colourIndex;
     /// ATTRIBUTES
     public float health;
@@ -160,15 +162,15 @@ public class VoxelHelper
 
     public static Vector3Int ConvertArrayIndexToPosition(int index, Vector3Int modelSize)
     {
-        int width  = index / (modelSize.y*modelSize.z); // X
+        int width = index / (modelSize.y * modelSize.z); // X
         int height = (index - (width * modelSize.y * modelSize.z)) / modelSize.z; // Y
-        int depth  = index - (width * modelSize.y * modelSize.z) - (height * modelSize.z); // Z
+        int depth = index - (width * modelSize.y * modelSize.z) - (height * modelSize.z); // Z
         return new Vector3Int(width, height, depth);
     }
     public static int ConvertPositionToArrayIndex(Vector3Int position, Vector3Int modelSize)
     {
         // x * height * depth   +   y * depth   +   z
-        return (position.x * modelSize.y * modelSize.z) + (position.y * modelSize.y) + (position.z);
+        return (position.x * modelSize.y * modelSize.z) + (position.y * modelSize.z) + (position.z);
     }
 
     /// MESH HANDLING
@@ -193,33 +195,33 @@ public class VoxelHelper
         foreach ( var (position,voxel) in voxels)
         {
             /// VERTICES, UVs & INDICES
-            // Only draw a face if there isn't a voxel on that side.
-            // Back
+            // Only draw a face if there isn't a voxel on that side.          
+            // Back // -Z
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y, position.z - 1)))
             {
                 generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Back);
             }
-            // Front
+            // Front // +Z
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y, position.z + 1)))
             {
                 generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Front);
             }
-            // Right
+            // Right // +X
             if (!voxels.ContainsKey(new Vector3Int(position.x + 1, position.y, position.z)))
             {
                 generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Right);
             }
-            // Left
+            // Left // -X
             if (!voxels.ContainsKey(new Vector3Int(position.x - 1, position.y, position.z)))
             {
                 generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Left);
             }
-            // Bottom
+            // Bottom // -Y
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y - 1, position.z)))
             {
                 generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Bottom);
             }
-            // Top
+            // Top // +Y
             if (!voxels.ContainsKey(new Vector3Int(position.x, position.y + 1, position.z)))
             {
                 generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Top);
@@ -229,6 +231,80 @@ public class VoxelHelper
         }
         
         if(newVertices.Count >= 65535)
+        {
+            // Allows up to 4 billion vertices, but may cause issues.
+            // May be better to split up the mesh instead
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        }
+
+        mesh.vertices  = newVertices.ToArray();
+        mesh.uv        = newUV.ToArray();
+        mesh.triangles = newTriangles.ToArray();
+
+        mesh.RecalculateBounds();
+        mesh.RecalculateNormals();
+
+        stopwatch.Stop();
+        UnityEngine.Debug.Log("Time to generate mesh: " + stopwatch.ElapsedMilliseconds + " ms");
+
+        return mesh;
+    }
+
+    public static Mesh CalculateSimpleVoxelMesh(Voxel[] voxels, Vector3Int modelSize)
+    {
+        if (voxels == null) return null;
+
+        Stopwatch stopwatch = new Stopwatch();
+        stopwatch.Start();
+
+        //// CREATE MESH
+
+        var mesh                  = new Mesh { name = "VoxelMesh" };
+        List<Vector3> newVertices = new List<Vector3>();
+        List<Vector2> newUV       = new List<Vector2>();
+        List<int> newTriangles    = new List<int>();
+
+        for (int i = 0; i < voxels.Length; i++)
+        {
+            var voxel = voxels[i];
+            if(voxel.colourIndex == 0) continue;
+
+            Vector3Int position = ConvertArrayIndexToPosition(i, modelSize);
+            /// VERTICES, UVs & INDICES
+            // Only draw a face if there isn't a voxel on that side.
+            // Back // -Z
+            if (position.z == 0 || voxels[ConvertPositionToArrayIndex(position + FaceDirections[(int)VoxelFaces.Back], modelSize)].colourIndex == 0)
+            {
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Back);
+            }
+            // Front // +Z
+            if (position.z == modelSize.z - 1 || voxels[ConvertPositionToArrayIndex(position + FaceDirections[(int)VoxelFaces.Front], modelSize)].colourIndex == 0)
+            {
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Front);
+            }
+            // Right // +X
+            if (position.x == modelSize.x - 1 || voxels[ConvertPositionToArrayIndex(position + FaceDirections[(int)VoxelFaces.Right], modelSize)].colourIndex == 0)
+            {
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Right);
+            }
+            // Left // -X
+            if (position.x == 0 || voxels[ConvertPositionToArrayIndex(position + FaceDirections[(int)VoxelFaces.Left], modelSize)].colourIndex == 0)
+            {
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Left);
+            }
+            // Bottom // -Y
+            if (position.y == 0 || voxels[ConvertPositionToArrayIndex(position + FaceDirections[(int)VoxelFaces.Bottom], modelSize)].colourIndex == 0)
+            {
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Bottom);
+            }
+            // Top // +Y
+            if (position.y == modelSize.y - 1 || voxels[ConvertPositionToArrayIndex(position + FaceDirections[(int)VoxelFaces.Top], modelSize)].colourIndex == 0)
+            {
+                generateVoxelFaceVertices(newVertices, newUV, newTriangles, position, voxel, VoxelFaces.Top);
+            }
+        }
+
+        if (newVertices.Count >= 65535)
         {
             // Allows up to 4 billion vertices, but may cause issues.
             // May be better to split up the mesh instead

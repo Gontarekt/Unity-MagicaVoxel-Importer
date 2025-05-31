@@ -27,8 +27,9 @@ using System.Collections.Generic;
 [ScriptedImporter(1, "vox")] // Looks for vox file-type
 public class VoxImporter : ScriptedImporter
 {
-    [SerializeField] private bool addVoxelDataScript = true; // Store the voxels as a component on asset
+    [SerializeField] private bool addVoxelDataScript        = true; // Store the voxels as a component on asset
     [SerializeField] private bool useGreedyMeshingAlgorithm = true; 
+    [SerializeField] private bool use1DArrays               = true; 
     [SerializeField] private float[] emissionPower    = new float[256]; // Emission power 0 to 1 for each colour index.
     [SerializeField] private Vector2[] metallicLevels = new Vector2[256]; // Metalic Power 0 to 1 and Smoothness Value -0.5f to 0.5f (This is because default smoothness is 0.5. I can keep the initialised inspector values this way).
 
@@ -39,7 +40,7 @@ public class VoxImporter : ScriptedImporter
         Dictionary<Vector3Int, Voxel> voxels = new Dictionary<Vector3Int, Voxel>();
         uint[] colourPallete = new uint[256];
         Vector3Int modelSize = new Vector3Int();
-        //Voxel[] voxelsArray;
+        Voxel[] voxelsArray  = new Voxel[] { };
 
         //// START FILE STREAM
 
@@ -82,7 +83,9 @@ public class VoxImporter : ScriptedImporter
                 case "XYZI":
                     int numVoxels = binaryReader.ReadInt32();
 
-                    //voxelsArray = new Voxel[modelSize.x * modelSize.y * modelSize.z];
+                    voxelsArray = new Voxel[modelSize.x * modelSize.y * modelSize.z];
+
+                    Debug.Log("VoxelArray Size: " + voxelsArray.Length);
 
                     for (int voxelNum = 0; voxelNum < numVoxels; voxelNum++)
                     {
@@ -94,11 +97,12 @@ public class VoxImporter : ScriptedImporter
                         // MagicaVoxel uses Z direction for up and down (Gravity direction), swap y and z to match Unity's coordinate system.
                         // Also to get the model to face forwards, we need to invert the z axis
 
-                        var voxel         = new Voxel();      
-                        voxel.colourIndex = colorIndex;
+                        var voxel           = new Voxel();      
+                        voxel.colourIndex   = colorIndex;
                         Vector3Int position = new Vector3Int(x, z, modelSize.z - 1 - y);
                         voxels.Add(position, voxel);
-                        //voxelsArray[VoxelHelper.ConvertPositionToArrayIndex(position, modelSize)] = voxel;
+
+                        voxelsArray[VoxelHelper.ConvertPositionToArrayIndex(position, modelSize)] = voxel;
                     }
 
                     break;
@@ -200,7 +204,9 @@ public class VoxImporter : ScriptedImporter
 
         /// MESH
 
-        Mesh voxelMesh = useGreedyMeshingAlgorithm ? VoxelHelper.CalculateGreedyVoxelMesh(voxels) : VoxelHelper.CalculateSimpleVoxelMesh(voxels);
+        Mesh voxelMesh;
+        if (!use1DArrays) { voxelMesh = useGreedyMeshingAlgorithm ? VoxelHelper.CalculateGreedyVoxelMesh(voxels) : VoxelHelper.CalculateSimpleVoxelMesh(voxels); }
+        else { voxelMesh = VoxelHelper.CalculateSimpleVoxelMesh(voxelsArray, modelSize); }
         ctx.AddObjectToAsset("Mesh", voxelMesh);
 
         if (voxelMesh != null)
@@ -267,14 +273,21 @@ public class CubeImporterEditor : ScriptedImporterEditor
         //// SCRIPT
 
         EditorGUILayout.Space();
-        var addVoxelDataScript = new GUIContent("Add Voxel Data Script");
+        var name1 = new GUIContent("Add Voxel Data Script");
         var prop = serializedObject.FindProperty("addVoxelDataScript");
-        EditorGUILayout.PropertyField(prop, addVoxelDataScript);
+        EditorGUILayout.PropertyField(prop, name1);
 
         EditorGUILayout.Space();
-        var useGreedyMeshing = new GUIContent("Use Greedy Meshing Algorithm");
+        var name3 = new GUIContent("Use 1D Arrays to Store Voxels");
+        var prop3 = serializedObject.FindProperty("use1DArrays");
+        EditorGUILayout.PropertyField(prop3, name3);
+
+        EditorGUILayout.Space();
+        var name2 = new GUIContent("Use Greedy Meshing Algorithm");
         var prop2 = serializedObject.FindProperty("useGreedyMeshingAlgorithm");
-        EditorGUILayout.PropertyField(prop2, useGreedyMeshing);
+        EditorGUI.BeginDisabledGroup(prop3.boolValue); // Currently don't have greedy meshing for 1D array
+        EditorGUILayout.PropertyField(prop2, name2);
+        EditorGUI.EndDisabledGroup();
 
         //// MATERIAL
 
