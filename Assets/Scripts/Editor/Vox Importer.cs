@@ -1,8 +1,8 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 using System.IO;
-using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine.UIElements;
 using UnityEngine.Android;
 using System.Collections.Generic;
@@ -38,9 +38,8 @@ public class VoxImporter : ScriptedImporter
         
         Dictionary<Vector3Int, Voxel> voxels = new Dictionary<Vector3Int, Voxel>();
         uint[] colourPallete = new uint[256];
-        int sizeX = 0;
-        int sizeY = 0;
-        int sizeZ = 0;
+        Vector3Int modelSize = new Vector3Int();
+        //Voxel[] voxelsArray;
 
         //// START FILE STREAM
 
@@ -73,13 +72,17 @@ public class VoxImporter : ScriptedImporter
                 case "MAIN":
                     break;
                 case "SIZE":
-                    sizeX = binaryReader.ReadInt32();
-                    sizeY = binaryReader.ReadInt32();
-                    sizeZ = binaryReader.ReadInt32();
+                    // X, Y, Z 
+                    // Note MagicaVoxel's vertical axis is z instead of y.
+                    modelSize.x = binaryReader.ReadInt32();
+                    modelSize.z = binaryReader.ReadInt32();
+                    modelSize.y = binaryReader.ReadInt32();
 
                     break;
                 case "XYZI":
                     int numVoxels = binaryReader.ReadInt32();
+
+                    //voxelsArray = new Voxel[modelSize.x * modelSize.y * modelSize.z];
 
                     for (int voxelNum = 0; voxelNum < numVoxels; voxelNum++)
                     {
@@ -93,7 +96,9 @@ public class VoxImporter : ScriptedImporter
 
                         var voxel         = new Voxel();      
                         voxel.colourIndex = colorIndex;
-                        voxels.Add(new Vector3Int(x, z, sizeY - 1 - y), voxel);                       
+                        Vector3Int position = new Vector3Int(x, z, modelSize.z - 1 - y);
+                        voxels.Add(position, voxel);
+                        //voxelsArray[VoxelHelper.ConvertPositionToArrayIndex(position, modelSize)] = voxel;
                     }
 
                     break;
@@ -202,8 +207,8 @@ public class VoxImporter : ScriptedImporter
         {
             Debug.Log("VoxelMesh Vertices: " + voxelMesh.vertices.Length + " Indices: " + voxelMesh.triangles.Length); //// DEBUG
           
-            var meshFilter = gameObject.AddComponent<MeshFilter>();
-            meshFilter.mesh = voxelMesh;
+            var meshFilter   = gameObject.AddComponent<MeshFilter>();
+            meshFilter.mesh  = voxelMesh;
             var meshRenderer = gameObject.AddComponent<MeshRenderer>();
 
             /// MATERIAL
@@ -237,9 +242,7 @@ public class VoxImporter : ScriptedImporter
         {
             var voxelData    = gameObject.AddComponent<VoxelHandler>();
             voxelData.voxels = voxels;
-            voxelData.sizeX  = sizeX;
-            voxelData.sizeY  = sizeZ; // Remember MagicaVoxel has slightly different coordinates.
-            voxelData.sizeZ  = sizeY;
+            voxelData.size   = modelSize;
         }
 
         ctx.AddObjectToAsset("VoxelObject", gameObject);

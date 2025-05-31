@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEditor;
-using UnityEditor.Rendering;
 using UnityEngine;
 using static VoxelHandler;
 
@@ -15,11 +13,11 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
 {
     public Dictionary<Vector3Int, Voxel> voxels;
     public SerializableVoxels serializableVoxels;
-    public int sizeX, sizeY, sizeZ;
+    public Vector3Int size;
     private MeshFilter meshFilter;
 
     //// DEBUG
-    float debugTime = 0.0f;
+    float debugTime       = 0.0f;
     bool meshRecalculated = false;
     //// DEBUG
 
