@@ -323,19 +323,19 @@ public class VoxelHelper
 
             /// Expand Face to Adjacent Voxels
 
-            greedyMeshHorizontalSweep(voxels, processedVoxels, voxel, direction1, faceDirection, corner1, corner2);
-            greedyMeshHorizontalSweep(voxels, processedVoxels, voxel, direction1 * (-1), faceDirection, corner3, corner4);
+            greedyMeshHorizontalSweep(voxels, processedVoxels, voxel, direction1, faceDirection, ref corner1, ref corner2);
+            greedyMeshHorizontalSweep(voxels, processedVoxels, voxel, direction1 * (-1), faceDirection, ref corner3, ref corner4);
 
-            greedyMeshVerticalSweep(voxels, processedVoxels, voxel, direction2, faceDirection, corner1, corner3);
-            greedyMeshVerticalSweep(voxels, processedVoxels, voxel, direction2 * (-1), faceDirection, corner2, corner4);
-      
+            greedyMeshVerticalSweep(voxels, processedVoxels, voxel, direction1, direction2, faceDirection, ref corner2, ref corner4);
+            greedyMeshVerticalSweep(voxels, processedVoxels, voxel, direction1, direction2 * (-1), faceDirection, ref corner1, ref corner3);
+
             /// Draw Face
 
             int o = newVertices.Count;
             newVertices.Add(corner1 + FaceVertexOffsets[(int)voxelFace][0]);
-            newVertices.Add(corner2 + FaceVertexOffsets[(int)voxelFace][1]);
-            newVertices.Add(corner3 + FaceVertexOffsets[(int)voxelFace][2]);
-            newVertices.Add(corner4 + FaceVertexOffsets[(int)voxelFace][3]);
+            newVertices.Add(corner3 + FaceVertexOffsets[(int)voxelFace][1]);
+            newVertices.Add(corner4 + FaceVertexOffsets[(int)voxelFace][2]);
+            newVertices.Add(corner2 + FaceVertexOffsets[(int)voxelFace][3]);
 
             generateVoxelFaceUVs(newUV, voxel.colourIndex);
 
@@ -344,7 +344,7 @@ public class VoxelHelper
         }
     }
 
-    static private void greedyMeshHorizontalSweep(Dictionary<Vector3Int, Voxel> voxels, HashSet<(Vector3Int position, Vector3Int direction)> processedVoxels, Voxel voxel, Vector3Int direction, Vector3Int faceDirection, Vector3Int corner1, Vector3Int corner2)
+    static private void greedyMeshHorizontalSweep(Dictionary<Vector3Int, Voxel> voxels, HashSet<(Vector3Int position, Vector3Int direction)> processedVoxels, Voxel voxel, Vector3Int direction, Vector3Int faceDirection, ref Vector3Int corner1, ref Vector3Int corner2)
     {
         Vector3Int scanDirection = direction;
         corner1 += scanDirection;
@@ -357,9 +357,8 @@ public class VoxelHelper
         corner1 -= scanDirection;
         corner2 = corner1;
     }
-    static private void greedyMeshVerticalSweep(Dictionary<Vector3Int, Voxel> voxels, HashSet<(Vector3Int position, Vector3Int direction)> processedVoxels, Voxel voxel, Vector3Int direction, Vector3Int faceDirection, Vector3Int corner1, Vector3Int corner2)
+    static private void greedyMeshVerticalSweep(Dictionary<Vector3Int, Voxel> voxels, HashSet<(Vector3Int position, Vector3Int direction)> processedVoxels, Voxel voxel, Vector3Int horizontalDirection, Vector3Int scanDirection, Vector3Int faceDirection, ref Vector3Int corner1, ref Vector3Int corner2)
     {
-        Vector3Int scanDirection = direction;
         Vector3Int scannedVoxel  = new Vector3Int();
         bool canExpand           = true;
         while (canExpand)
@@ -380,7 +379,7 @@ public class VoxelHelper
                         break;
                     }
                     // Sweep Horizontally to the opposite corner / end of the face.
-                    scannedVoxel += direction * (-1);
+                    scannedVoxel += horizontalDirection * (-1);
                 }
                 else
                 {
@@ -401,7 +400,7 @@ public class VoxelHelper
                     {
                         break;
                     }
-                    scannedVoxel += direction * (-1);
+                    scannedVoxel += horizontalDirection * (-1);
                 }
                 corner1 += scanDirection;
                 corner2 += scanDirection;

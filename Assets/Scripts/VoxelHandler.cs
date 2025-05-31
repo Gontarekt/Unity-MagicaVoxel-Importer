@@ -116,7 +116,7 @@ public class VoxelHandler : MonoBehaviour, ISerializationCallbackReceiver
             /// 
 
             var meshFilter = gameObject.GetComponent<MeshFilter>();
-            meshFilter.mesh = VoxelHelper.CalculateMesh(voxels);
+            meshFilter.mesh = VoxelHelper.CalculateGreedyVoxelMesh(voxels);
 
             meshRecalculated = true;
 
