@@ -156,6 +156,24 @@ public class VoxelHelper
         }
      };
 
+    /// VOXEL ARRAY HANDLING
+    // Helpers for Storing 3D Positions in 1D Arrays
+
+    public static Vector3Int ConvertArrayIndexToPosition(int index, Vector3Int modelSize)
+    {
+        int width  = index / (modelSize.y*modelSize.z); // X
+        int height = (index - (width * modelSize.y * modelSize.z)) / modelSize.z; // Y
+        int depth  = index - (width * modelSize.y * modelSize.z) - (height * modelSize.z); // Z
+        return new Vector3Int(width, height, depth);
+    }
+    public static int ConvertPositionToArrayIndex(Vector3Int position, Vector3Int modelSize)
+    {
+        // x * height * depth   +   y * depth   +   z
+        return (position.x * modelSize.y * modelSize.z) + (position.y * modelSize.y) + (position.z);
+    }
+
+    /// MESH HANDLING
+
     // Doesn't create vertices for internal/hidden voxels.
     // By storing position via the dictionary, I can quickly access / check for adjacent voxels.
     public static Mesh CalculateSimpleVoxelMesh(Dictionary<Vector3Int, Voxel> voxels)

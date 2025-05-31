@@ -93,7 +93,7 @@ public class VoxImporter : ScriptedImporter
 
                         var voxel         = new Voxel();      
                         voxel.colourIndex = colorIndex;
-                        voxels.Add(new Vector3Int(x, z, sizeY - 1 - y), voxel);
+                        voxels.Add(new Vector3Int(x, z, sizeY - 1 - y), voxel);                       
                     }
 
                     break;
@@ -238,8 +238,8 @@ public class VoxImporter : ScriptedImporter
             var voxelData    = gameObject.AddComponent<VoxelHandler>();
             voxelData.voxels = voxels;
             voxelData.sizeX  = sizeX;
-            voxelData.sizeY  = sizeY;
-            voxelData.sizeZ  = sizeZ;
+            voxelData.sizeY  = sizeZ; // Remember MagicaVoxel has slightly different coordinates.
+            voxelData.sizeZ  = sizeY;
         }
 
         ctx.AddObjectToAsset("VoxelObject", gameObject);
